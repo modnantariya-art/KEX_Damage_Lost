@@ -10,7 +10,7 @@
 var TEAM_PASSWORD = 'เปลี่ยนรหัสนี้';
 /* ▲▲▲ ---------------------------------------------------------------------------------- ▲▲▲ */
 
-var VERSION = 'ปิดอัตโนมัติ ลูกค้าไม่ยื่นเคลมใน 5 วัน (6 พ.ย.)';
+var VERSION = 'ผลพิจารณา KEX แสดง รอพิจารณา ระหว่างรอผล (16 ธ.ค.)';
 /* รอลูกค้ายื่นเคลม (A1) เกินกี่วันนับจากวันที่บันทึกเคส → ปิดอัตโนมัติเป็น "ลูกค้าไม่ยื่นเคลม" (X5) · ทำงานทุกเช้า 08:00 */
 var AUTO_CLOSE_DAYS = 5;
 var CURRENT_USER = '';
@@ -30,6 +30,21 @@ var SOURCES = ['KEX แจ้ง (Email)', 'ลูกค้ายื่นเค
 /* ผลตรวจเงื่อนไขเบื้องต้นของทีม Claim (ตอน KEX แจ้ง ก่อนลูกค้ายื่นเคลม) */
 /* ผลพิจารณาเงื่อนไขตอนเปิดเคส · ค่าเดิม 'เข้าเงื่อนไขเบื้องต้น' (ก่อน 25 ต.ค.) ยังเดินขั้นเดิม */
 var PRESCREEN = ['เข้าเงื่อนไข', 'ไม่เข้าเงื่อนไข', 'รอตรวจสอบ'];
+
+/* ผลพิจารณา KEX ระหว่างรอผล (ฝั่ง KEX = K2) — ระบบใส่ให้เอง ไม่ใช่ผลจริง · ไม่นับเป็น "ได้ผลแล้ว"
+   รอบแรก = รอพิจารณา · หลังยื่นอุทธรณ์ (รอบเคลม > 1) = รอพิจารณา (อุทธรณ์) · ฝั่ง KEX ขั้นอื่นไม่ใส่ */
+var KEX_PENDING = 'รอพิจารณา';
+var KEX_PENDING_APPEAL = 'รอพิจารณา (อุทธรณ์)';
+function isKexPending_(v) { var s = String(v || '').trim(); return s === KEX_PENDING || s === KEX_PENDING_APPEAL; }
+function kexPendingFor_(d) { return (Number(d.claim_round) || 1) > 1 ? KEX_PENDING_APPEAL : KEX_PENDING; }
+/** ช่องบังคับที่ยังไม่ได้กรอก · ผลพิจารณา KEX = รอพิจารณา นับเป็นยังไม่ได้กรอก */
+function emptyField_(k, v) { return blank_(v) || (k === 'kex_decision' && isKexPending_(v)); }
+/** รอผล KEX (K2) และยังไม่มีผลจริง → ใส่รอพิจารณา · ฝั่ง KEX ไม่ได้รอผลแล้ว แต่ยังค้างคำว่ารอพิจารณา → ล้าง */
+function syncKexPending_(d) {
+  var waiting = code_(d.kex_track) === 'K2';
+  if (waiting && emptyField_('kex_decision', d.kex_decision)) d.kex_decision = kexPendingFor_(d);
+  else if (!waiting && isKexPending_(d.kex_decision)) d.kex_decision = '';
+}
 
 /* สถานะทั้งหมด: [รหัส, ชื่อ, SLA (วัน), กลุ่ม] — ระบบเขียนลงชีต Lists ให้ แก้ SLA ในชีตได้ */
 var STATUS_LIST = [
@@ -297,7 +312,7 @@ function runAction_(action, d, today) {
   var res = { ok: false, missing: [], message: '', log: '' };
   var WRONG = 'ขั้นนี้ทำไม่ได้ในสถานะปัจจุบัน — รีเฟรชหน้าแล้วลองใหม่';
   function need(keys) {
-    var m = keys.filter(function (k) { return blank_(d[k]); });
+    var m = keys.filter(function (k) { return emptyField_(k, d[k]); });
     if (m.length) { res.missing = m; res.message = 'กรอกช่องที่บังคับให้ครบก่อน'; return false; }
     return true;
   }
@@ -571,10 +586,28 @@ function repairClosed_() {
   return n;
 }
 
+/* เคสที่แจ้งเคลม KEX แล้วและรอผล (K2) แต่ช่องผลพิจารณา KEX ว่าง → ใส่รอพิจารณา + บันทึก History
+   (เคสเดิมก่อนรุ่น 16 ธ.ค. หรือเคสที่เปลี่ยนสถานะตรงในชีต) · ไม่แตะเคสที่มีผลอยู่แล้ว หรือฝั่ง KEX ขั้นอื่น */
+function fillKexPending_() {
+  var data = readCases_(), di = data.keys.indexOf('kex_decision');
+  if (di < 0) return 0;
+  var n = 0;
+  data.rows.forEach(function (o) {
+    if (code_(o.kex_track) !== 'K2' || !blank_(o.kex_decision)) return;
+    var v = kexPendingFor_(o);
+    data.sh.getRange(o._row, di + 1).setValue(v);
+    log_(o.case_id, 'เติมผลพิจารณา KEX = ' + v + ' (ระบบ)', 'แจ้งเคลม KEX แล้ว รอผล · ช่องผลพิจารณาเดิมว่าง');
+    n++;
+  });
+  if (n) SpreadsheetApp.flush();
+  return n;
+}
+
 function getBootstrap() {
   ensureColumns_();
   migrate_();
   repairClosed_();
+  fillKexPending_();
   var ls = sheet_(CFG.LISTS);
   if (ls.getRange(1, PRODUCT_GROUP_COL).getValue() === '') {
     ls.getRange(1, PRODUCT_GROUP_COL).setValue('กลุ่มสินค้า');
@@ -603,6 +636,7 @@ function getBootstrap() {
   lists.size = SIZES.slice();
   lists.overpay_action = OVERPAY_ACTIONS.slice();
   lists.claim_intent = (lists.claim_intent || []).filter(function (v) { return v !== 'ไม่เข้าเงื่อนไข'; }); /* ไม่เข้าเงื่อนไข = ทีม Claim ตัดสิน (prescreen) */
+  lists.kex_decision = (lists.kex_decision || []).filter(function (v) { return !isKexPending_(v); }); /* รอพิจารณา = ระบบใส่เอง ไม่ใช่ตัวเลือกผล */
   return {
     statuses: statuses,
     autoCloseDays: AUTO_CLOSE_DAYS,
@@ -791,6 +825,7 @@ function saveCase(p) {
     var before = { status: d.status, kex: d.kex_track, nim: d.nim_track, over: cur.overpay_action || '' };
     var row = isNew ? null : cur._row;
     var writeRow = function () {
+      syncKexPending_(d);
       if (!row) row = freeRow_(sh, CFG.CASES_START, calcStartCol);
       var out = inputKeys.map(function (k) { return toSheet_(k, d[k]); });
       sh.getRange(row, 1, 1, inputKeys.length).setValues([out]);
@@ -1232,7 +1267,7 @@ function updateStatus_() {
           break;
         }
         var merged = {}; Object.keys(c).forEach(function (k) { merged[k] = c[k]; }); Object.keys(fields).forEach(function (k) { merged[k] = fields[k]; });
-        var miss = rule.need.filter(function (k) { return blank_(merged[k]); });
+        var miss = rule.need.filter(function (k) { return emptyField_(k, merged[k]); });
         if (miss.length) { stop = st + ': ขาด ' + miss.join(', '); break; }
         var r = saveCase({ case_id: c.case_id, fields: fields, action: st });
         if (!r.ok) { stop = st + ': ' + r.message; break; }

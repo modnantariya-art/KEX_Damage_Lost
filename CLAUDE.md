@@ -40,6 +40,7 @@
 - ฝั่ง KEX `kex_track`: **K1** รอแจ้งเคลมเข้า KEX · **K2** รอผล KEX (K2A = ยื่นอุทธรณ์ ใช้แสดงผล) · **K3** รอรับเงิน · **KD** ได้เงินแล้ว · **KX** KEX ปฏิเสธ · **KN** ไม่เคลม KEX (NIM รับภาระ)
 - ฝั่งลูกค้า `nim_track`: **N2** รอโอนลูกค้า · **ND** โอนแล้ว · **NX** NIM ไม่จ่าย
 - เมื่อเข้า C2 ทั้งสองฝั่งเดินคู่ขนาน (NIM โอนลูกค้าได้เลย ไม่ต้องรอเงิน KEX) เคสปิดเมื่อทั้งสองฝั่งจบ
+- ผลพิจารณา KEX (`kex_decision`) ระหว่างรอผล (K2): ระบบใส่ `รอพิจารณา` (รอบแรก) / `รอพิจารณา (อุทธรณ์)` (รอบเคลม > 1) เอง ผ่าน `syncKexPending_()` ทุกครั้งที่บันทึก และ `fillKexPending_()` ตอน init (เติมเคส K2 ที่ช่องว่าง + log History) · ขั้นอื่นของฝั่ง KEX ไม่ใส่ · ไม่ใช่ผลจริง: `emptyField_()` ถือว่ายังไม่กรอก, หน้าเว็บใช้ `kexPending()` / `kexDecided()` (ไม่นับในอัตราอนุมัติ, ช่องเลือกผลแสดงว่าง) · ตัดออกจากตัวเลือกใน `getBootstrap`
 - ตัวเปลี่ยนสถานะทั้งหมดอยู่ใน `runAction_()` (Code.gs) — action: save, customer_filed, close_noclaim, close_nofile, eligible, not_eligible, reopen, kex_submit, kex_result, kex_appeal, kex_close_reject, kex_noclaim, kex_paid, nim_paid, cancel_nodamage, nim_nopay
 - ช่องที่ระบบดูแลเอง (`PROTECTED`) แก้จากเว็บตรง ๆ ไม่ได้: status, kex_track, nim_track, *_at, closed_at, close_result, claim_round, case_id
 
