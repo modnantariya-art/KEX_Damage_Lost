@@ -419,6 +419,9 @@ function nameOf(st){
   if(cd==='C2') return 'กำลังเคลม';
   return String(st||'');
 }
+/* ผลพิจารณา KEX = รอพิจารณา / รอพิจารณา (อุทธรณ์) → ตัวเชื่อมใส่ให้ระหว่างรอผล ยังไม่ใช่ผลจริง */
+function kexPending(v){ v=String(v||'').trim(); return v==='รอพิจารณา' || v==='รอพิจารณา (อุทธรณ์)'; }
+function kexDecided(c){ return !!c.kex_decision && !kexPending(c.kex_decision); }
 /* สถานะฝั่ง KEX ที่แสดง: รอผล KEX หลังยื่นอุทธรณ์ (รอบเคลม > 1) = รอผลอุทธรณ์ KEX */
 function kexCode(c){ var k=code(c.kex_track); return (k==='K2' && num(c.claim_round)>1) ? 'K2A' : k; }
 /* งานที่ค้างของเคส (ระหว่างเคลมอาจมี 2 งานพร้อมกัน: ฝั่ง KEX + ฝั่ง NIM) */
@@ -675,7 +678,7 @@ function viewDashboard(){
   var lateAll=lateK(kx);
   var krows=KS.map(function(k){ var rs=kx.filter(function(c){ return kexCode(c)===k[0]; }); if(!rs.length) return ''; var lt=lateK(rs);
     return '<tr'+drillAttr(k[1],rs)+'><td class="nw">'+k[1]+'</td><td class="r"><b>'+rs.length+'</b></td><td class="r">'+pct(rs.length,kx.length)+'</td><td style="width:28%;min-width:60px"><div class="pb"><i style="width:'+(rs.length/kx.length*100).toFixed(1)+'%;background:'+k[2]+'"></i></div></td><td class="r'+(lt.length?' sla':'')+'">'+(['KD','KX'].indexOf(k[0])>=0?'–':lt.length)+'</td><td class="r">'+int(sumF(rs,'claim_amount'))+'</td></tr>'; }).join('');
-  var dec=kx.filter(function(c){ return c.kex_decision; }), ok=dec.filter(function(c){ return c.kex_decision!=='ปฏิเสธ'; });
+  var dec=kx.filter(kexDecided), ok=dec.filter(function(c){ return c.kex_decision!=='ปฏิเสธ'; });
   var aDec=avgDays(kx,'claim_submit_date','kex_decision_date'), aPay=avgDays(kx,'claim_submit_date','kex_paid_date');
   var slaTxt=function(cd){ var st=stOf(cd); return st && st.sla!=null ? st.sla : '–'; };
   var sec3=''+
@@ -861,6 +864,7 @@ function loadDetail(id){
 function fieldHtml(k,c,o){
   var f=FD[k]||{ l:k, t:'text' }; o=o||{};
   var v=c[k]; v=(v==null)?'':v;
+  if(k==='kex_decision' && kexPending(v)) v=''; /* ยังไม่มีผลจริง: ให้เลือกผลเอง */
   var miss=S.form.missing.indexOf(k)>=0 ? ' err' : '';
   var req=(o.req || (REQ.indexOf(k)>=0 && !o.noReq)) ? ' *' : '';
   var id='f-'+k, ctl, ph=o.ph ? ' placeholder="'+esc(o.ph)+'"' : '';
@@ -970,7 +974,7 @@ function lane(title, st, body, active){
   return '<div class="lane'+(active?' active':'')+'"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><h3>'+title+'</h3>'+chip(st)+'</div>'+body+'</div>';
 }
 function kexLane(c,used){
-  var ks=code(c.kex_track), dec=c.kex_decision, round=num(c.claim_round)||1, b='';
+  var ks=code(c.kex_track), dec=kexPending(c.kex_decision)?'':c.kex_decision, round=num(c.claim_round)||1, b='';
   var claimInfo=kv([['รอบเคลม',round],['วันที่แจ้งเคลม KEX',fmtD(c.claim_submit_date)],['เลขเคลม KEX',esc(c.kex_claim_no)],['ยอดเรียกร้อง',money(c.claim_amount)]]);
   if(ks==='K1'){
     b='<div class="desc" style="font-size:13px">แจ้งเคลมเข้าระบบ KEX ภายใน 1 วันหลังลูกค้ายื่นเคลม</div>'+
