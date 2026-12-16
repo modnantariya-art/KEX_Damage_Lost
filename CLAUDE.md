@@ -68,7 +68,8 @@
 
 ## การทดสอบ
 
-- ยังไม่มีชุด test ใน repo (ชุดเดิมอยู่ในเครื่องที่ใช้ทำงานก่อนหน้าและหายไปแล้ว) ถ้าจะสร้างใหม่: จำลอง `SpreadsheetApp` / `Utilities` / `LockService` ด้วย Node `vm` แล้วเรียกฟังก์ชันใน Code.gs ตรง ๆ และใช้ Playwright เปิด index.html โดย route `script.google.com` ไปที่ตัวจำลอง
+- ชุดทดสอบอยู่ใน `tests/` (ดู `tests/README.md`): `gas-mock.js` จำลอง `SpreadsheetApp` / `Utilities` / `LockService` แล้วรัน Code.gs ตัวจริงด้วย Node `vm` · `*.test.js` เรียก `doPost` ตรง ๆ และใช้ Playwright เปิด index.html โดย route `script.google.com` ไปที่ตัวจำลอง · `screenshot-dashboard.js` ถ่ายรูป Dashboard ด้วยข้อมูลสมมติ (`mockdata.js`)
+- แก้ระบบแล้วให้รัน `node tests/connector-pending.test.js` และ `node tests/web-pending.test.js` ทุกครั้ง · ฟีเจอร์ใหม่ให้เพิ่มไฟล์ test ใหม่ตามแบบเดียวกัน
 - ทดสอบด้วยข้อมูลสมมติเท่านั้น
 - วันที่ที่ export จาก Google Sheet เป็น Excel อาจเลื่อนเป็นวันก่อนหน้า (UTC 17:00) ต้องบวก 7 ชั่วโมง · วันที่ในไฟล์ของทีมมักเป็น พ.ศ. dd/mm/yyyy
 
