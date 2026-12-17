@@ -154,7 +154,7 @@ t('ยื่นอุทธรณ์ → รอผล KEX รอบ 2 + รอ�
 
 t('KEX ปฏิเสธ → ปิดฝั่ง KEX ยังทำได้ตามเดิม', () => {
   const { api, get } = setup(); api('init');
-  const r = api('saveCase', [{ case_id: 'T-C', action: 'kex_close_reject', fields: { kex_decision: 'ปฏิเสธ', kex_decision_date: '2026-12-15', reject_reason: 'ทดสอบ' } }]);
+  const r = api('saveCase', [{ case_id: 'T-C', action: 'kex_close_reject', fields: { kex_decision: 'ปฏิเสธ', kex_decision_date: '2026-12-15', reject_category: 'เอกสารไม่สมบูรณ์', reject_reason: 'ทดสอบ' } }]);
   assert.ok(r.ok, r.message);
   assert.ok(/^KX /.test(get('T-C', 'kex_track')));
   assert.strictEqual(get('T-C', 'kex_decision'), 'ปฏิเสธ');

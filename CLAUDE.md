@@ -43,6 +43,7 @@
 - ผลพิจารณา KEX (`kex_decision`) ระหว่างรอผล (K2): ระบบใส่ `รอพิจารณา` (รอบแรก) / `รอพิจารณา (อุทธรณ์)` (รอบเคลม > 1) เอง ผ่าน `syncKexPending_()` ทุกครั้งที่บันทึก และ `fillKexPending_()` ตอน init (เติมเคส K2 ที่ช่องว่าง + log History) · ขั้นอื่นของฝั่ง KEX ไม่ใส่ · ไม่ใช่ผลจริง: `emptyField_()` ถือว่ายังไม่กรอก, หน้าเว็บใช้ `kexPending()` / `kexDecided()` (ไม่นับในอัตราอนุมัติ, ช่องเลือกผลแสดงว่าง) · ตัดออกจากตัวเลือกใน `getBootstrap`
 - ตัวเปลี่ยนสถานะทั้งหมดอยู่ใน `runAction_()` (Code.gs) — action: save, customer_filed, close_noclaim, close_nofile, eligible, not_eligible, reopen, kex_submit, kex_result, kex_appeal, kex_close_reject, kex_noclaim, kex_paid, nim_paid, cancel_nodamage, cust_cancel, nim_nopay
 - เพิ่มสถานะใหม่ใน `STATUS_LIST` → `migrate_()` เขียนตารางสถานะในชีต Lists ใหม่ให้เอง (เก็บ SLA เดิม) · ถ้าตารางเดิมมี K1 อยู่แล้วจะไม่ทำขั้นแปลงข้อมูลรุ่นเก่า (เขียนทับคอลัมน์ K / เปลี่ยนสถานะเคส) — ห้ามเอาเงื่อนไขนี้ออก
+- **สาเหตุที่ KEX ปฏิเสธ** (`reject_category`): บังคับตอน `kex_close_reject` (ทั้งเว็บและชีต UpdateStatus) คู่กับ `reject_reason` (รายละเอียด) · รายการอยู่ในชีต Lists คอลัมน์ที่หัว = `REJECT_CAT_HEAD` (`rejectCatCol_()` หาตามหัวตาราง ไม่มี = เพิ่มต่อท้ายพร้อม `REJECT_CATS`) · อุทธรณ์ = ล้างพร้อม reject_reason (ค่าเดิมอยู่ใน History) · หน้าเว็บแยกกลุ่มด้วย `rejGroups()` เคส KX ที่ว่าง = "ยังไม่ระบุสาเหตุ"
 - ช่องที่ระบบดูแลเอง (`PROTECTED`) แก้จากเว็บตรง ๆ ไม่ได้: status, kex_track, nim_track, *_at, closed_at, close_result, claim_round, case_id
 
 ## ขั้นตอนงาน (ตกลงแล้ว)
@@ -71,7 +72,7 @@
 ## การทดสอบ
 
 - ชุดทดสอบอยู่ใน `tests/` (ดู `tests/README.md`): `gas-mock.js` จำลอง `SpreadsheetApp` / `Utilities` / `LockService` แล้วรัน Code.gs ตัวจริงด้วย Node `vm` · `*.test.js` เรียก `doPost` ตรง ๆ และใช้ Playwright เปิด index.html โดย route `script.google.com` ไปที่ตัวจำลอง · `screenshot-dashboard.js` ถ่ายรูป Dashboard ด้วยข้อมูลสมมติ (`mockdata.js`)
-- แก้ระบบแล้วให้รันทุกไฟล์ทุกครั้ง: `node tests/connector-pending.test.js`, `node tests/connector-cancel.test.js`, `node tests/web-pending.test.js`, `node tests/web-cancel.test.js` · ฟีเจอร์ใหม่ให้เพิ่มไฟล์ test ใหม่ตามแบบเดียวกัน
+- แก้ระบบแล้วให้รันทุกไฟล์ทุกครั้ง: `node tests/connector-pending.test.js`, `node tests/connector-cancel.test.js`, `node tests/connector-reject.test.js`, `node tests/web-pending.test.js`, `node tests/web-cancel.test.js`, `node tests/web-reject.test.js` · ฟีเจอร์ใหม่ให้เพิ่มไฟล์ test ใหม่ตามแบบเดียวกัน
 - ทดสอบด้วยข้อมูลสมมติเท่านั้น
 - วันที่ที่ export จาก Google Sheet เป็น Excel อาจเลื่อนเป็นวันก่อนหน้า (UTC 17:00) ต้องบวก 7 ชั่วโมง · วันที่ในไฟล์ของทีมมักเป็น พ.ศ. dd/mm/yyyy
 

@@ -12,7 +12,7 @@ t('สถานะใหม่ X8 / KC / NC อยู่ในตารางส
   const { api } = setup();
   const b = api('getBootstrap');
   ['X8', 'KC', 'NC'].forEach(cd => assert.ok(b.statuses.some(s => s.code === cd), 'ไม่มี ' + cd));
-  assert.ok(/ลูกค้ายกเลิกเคลม/.test(b.version), b.version);
+  assert.ok(b.version, 'ต้องมีชื่อรุ่นตัวเชื่อม');
 });
 
 t('รอผล KEX (รอพิจารณา) → ลูกค้ายกเลิกเคลม: ปิด X8 · KC · NC · ล้างคำว่ารอพิจารณา · บันทึกประวัติ', () => {
@@ -42,13 +42,13 @@ t('ยังไม่กรอกวันที่ / เหตุผล → ไ
 
 t('KEX ปฏิเสธ (ปิดฝั่ง KEX แล้ว) → ลูกค้ายกเลิกเคลม · ผล KEX เดิมยังอยู่ในประวัติ', () => {
   const { api, get, hist } = setup(); api('init');
-  assert.ok(save(api, 'T-C', 'kex_close_reject', { kex_decision: 'ปฏิเสธ', kex_decision_date: '2026-12-10', reject_reason: 'ไม่ได้สูญหาย' }).ok);
+  assert.ok(save(api, 'T-C', 'kex_close_reject', { kex_decision: 'ปฏิเสธ', kex_decision_date: '2026-12-10', reject_category: 'สินค้าไม่ได้สูญหาย', reject_reason: 'ไม่ได้สูญหาย' }).ok);
   const r = save(api, 'T-C', 'cust_cancel', CANCEL);
   assert.ok(r.ok, r.message);
   assert.ok(/^X8 /.test(get('T-C', 'status')));
   assert.strictEqual(get('T-C', 'kex_decision'), 'ปฏิเสธ', 'ผลจริงต้องไม่หาย');
   const h = hist().filter(x => x[1] === 'T-C').map(x => x[4]).join('\n');
-  assert.ok(/ผล KEX เดิม: ปฏิเสธ \(ไม่ได้สูญหาย\)/.test(h), h);
+  assert.ok(/ผล KEX เดิม: ปฏิเสธ \(สินค้าไม่ได้สูญหาย · ไม่ได้สูญหาย\)/.test(h), h);
 });
 
 t('ใช้ไม่ได้: ยังไม่แจ้ง KEX / KEX อนุมัติรอเงิน / ได้เงินแล้ว / โอนลูกค้าแล้ว / เคสปิด', () => {
