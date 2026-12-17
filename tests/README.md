@@ -11,6 +11,8 @@
 | `gas-mock.js` | ตัวจำลอง Google Apps Script ได้แก่ SpreadsheetApp, Utilities, LockService ฯลฯ |
 | `connector-pending.test.js` | ทดสอบตัวเชื่อม: ผลพิจารณา KEX = รอพิจารณา ระหว่างรอผล (11 ข้อ) |
 | `web-pending.test.js` | เปิด `index.html` ใน Chromium แล้วกดปุ่มจริง โดยส่งคำสั่งไปที่ตัวเชื่อมจำลอง (6 ข้อ) |
+| `connector-cancel.test.js` | ทดสอบตัวเชื่อม: ลูกค้ายกเลิกเคลมหลังแจ้ง KEX + การอัปเดตตารางสถานะในชีต Lists (6 ข้อ) |
+| `web-cancel.test.js` | ทดสอบปุ่มลูกค้ายกเลิกเคลมบนหน้าเว็บ Dashboard และกระทบยอดเงิน (8 ข้อ) |
 | `mockdata.js` | สร้างเคสสมมติประมาณ 66 เคส สำหรับดูหน้าตา Dashboard |
 | `screenshot-dashboard.js` | ถ่ายรูปหน้า Dashboard ด้วยข้อมูลสมมติ |
 
@@ -22,10 +24,18 @@
 node tests/connector-pending.test.js
 ```
 
+```bash
+node tests/connector-cancel.test.js
+```
+
 ทดสอบหน้าเว็บ
 
 ```bash
 node tests/web-pending.test.js
+```
+
+```bash
+node tests/web-cancel.test.js
 ```
 
 ถ่ายรูป Dashboard เดือน พ.ย. 2569 ขนาดกว้าง 1366 px คมชัด 2 เท่า
