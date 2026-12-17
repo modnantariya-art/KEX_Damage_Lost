@@ -237,29 +237,39 @@ h1{color:#14335E}
 /* ===== รูปสรุป A4 แนวนอน (สร้างนอกจอเพื่อบันทึกรูป) ===== */
 #a4wrap{position:fixed;left:-20000px;top:0;z-index:-1}
 /* สไลด์สรุปประชุม KEX (16:9 · 1600×900) */
-.sl{width:1600px;height:900px;box-sizing:border-box;padding:40px 64px 34px;background:#fff;color:#18212B;font-family:'IBM Plex Sans Thai',sans-serif;display:flex;flex-direction:column;gap:18px;overflow:hidden}
-.sl .hd{display:flex;align-items:flex-start;gap:24px}.sl .hd h1{font-size:48px;line-height:60px;margin:0;color:#14335E;font-weight:700}
-.sl .hd .sub{font-size:22px;color:#374151;font-weight:600;margin-top:2px}.sl .hd .bar{width:300px;height:6px;border-radius:3px;background:linear-gradient(90deg,#F5B400,#F07D1A);margin-top:12px}
-.sl .hd .lg{margin-left:auto;text-align:right}.sl .hd .lg img{height:44px}.sl .hd .lg div{font-size:15px;color:#6B7280;margin-top:4px;font-weight:600}
-.sl .g{display:grid;gap:28px;flex:1;min-height:0}.sl .box{border:2px solid #CFDDF2;border-radius:22px;padding:22px 26px;background:#F4F8FD}
-.sl .big{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#EAF1FB,#D8E6F8);border:0}
-.sl .big .l{font-size:28px;font-weight:700;color:#14335E}.sl .big .v{font-size:96px;line-height:104px;font-weight:700;color:#14335E}.sl .big .v small{font-size:52px;margin-left:12px}
-.sl .ty{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;padding:0;overflow:hidden}.sl .ty>div{padding:18px 10px;text-align:center;border-left:2px solid #E5E9F0}.sl .ty>div:first-child{border-left:0}
-.sl .ty .l{font-size:22px;font-weight:700}.sl .ty .v{font-size:44px;line-height:54px;font-weight:700}.sl .ty .p{display:inline-block;font-size:22px;font-weight:600;padding:2px 18px;border-radius:20px;margin-top:4px}
-.sl h2{font-size:28px;color:#14335E;margin:0 0 4px;font-weight:700}
-.sl table{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:24px}.sl th{background:#14335E;color:#fff;font-weight:600;padding:12px 18px;font-size:24px;text-align:left}
-.sl th:first-child{border-radius:14px 0 0 14px}.sl th:last-child{border-radius:0 14px 14px 0}.sl td{padding:8px 18px;font-weight:600}.sl td:first-child{border-radius:14px 0 0 14px}.sl td:last-child{border-radius:0 14px 14px 0}
-.sl .r{text-align:right}.sl .c{text-align:center}.sl tr.tot td{background:#14335E;color:#fff;font-size:26px;font-weight:700}
-.sl .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:14px;vertical-align:1px}
-.sl .ban{display:flex;align-items:center;gap:30px;background:#EAF1FB;border-radius:22px;padding:0 34px 0 0;overflow:hidden}.sl .ban .v{background:#14335E;color:#FFD23F;font-size:46px;font-weight:700;padding:12px 34px;white-space:nowrap}
-.sl .ban .t{font-size:28px;font-weight:700;color:#14335E}.sl .ban .s{font-size:19px;color:#4B5563}
-.sl .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.sl .kp>div{border-radius:22px;padding:12px 26px;background:#EAF1FB}.sl .kp .l{font-size:25px;font-weight:700;color:#14335E}
-.sl .kp .v{font-size:44px;line-height:54px;font-weight:700;color:#14335E}.sl .kp .v small{font-size:28px;margin-left:8px}.sl .kp .s{font-size:20px;color:#4B5563}.sl .kp .dk{background:#14335E}.sl .kp .dk .l,.sl .kp .dk .s{color:#fff}.sl .kp .dk .v{color:#FFD23F}
-.sl .du{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:20px;align-items:stretch}.sl .du>div{border-radius:20px;background:#F4F8FD;border:2px solid #CFDDF2;padding:10px 24px;text-align:center}
-.sl .du .l{font-size:22px;font-weight:700;color:#14335E}.sl .du .v{font-size:42px;line-height:52px;font-weight:700}.sl .du .t{text-align:left;background:none;border:0}.sl .du .t .s{font-size:20px;color:#4B5563}.sl .du .dk{background:#14335E;border-color:#14335E}.sl .du .dk .l{color:#fff}.sl .du .dk .v{color:#FFD23F}
-.sl .hb{height:22px;border-radius:11px;background:#EEF1F5;overflow:hidden;min-width:220px}.sl .hb i{display:block;height:100%;background:#D03430;border-radius:11px}
-.sl .nt{font-size:19px;color:#6B7280;margin-top:auto}
-.sl table.cmp{font-size:21px;border-spacing:0 4px}.sl table.cmp td{padding:4px 18px}.sl table.cmp th{padding:8px 18px}.sl table.cmp tr.tot td{font-size:22px;padding:6px 18px}.sl table.cmp .hb{height:16px}
+.sl{width:1600px;height:900px;box-sizing:border-box;padding:26px 56px 22px;background:#fff;color:#14335E;font-family:'IBM Plex Sans Thai',sans-serif;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.sl svg{display:block;flex:none}
+.sl .hd h1{font-size:56px;line-height:66px;margin:0;font-weight:700;color:#14335E;letter-spacing:-.5px}.sl .hd .sub{font-size:25px;font-weight:600;color:#2B3A55;margin-top:0}
+.sl .hd .bar{width:300px;height:6px;border-radius:3px;background:linear-gradient(90deg,#F5B400 60%,rgba(245,180,0,0));margin-top:10px}
+.sl .cnt{display:flex;align-items:center;justify-content:center;gap:34px;border-radius:26px;background:linear-gradient(135deg,#EEF5FD,#D7E7F9);padding:12px 26px}
+.sl .cnt .l{font-size:27px;white-space:nowrap;font-weight:700;text-align:center}.sl .cnt .v{font-size:96px;line-height:104px;font-weight:700;text-align:center}
+.sl .tab{display:inline-block;background:#1A4796;color:#fff;font-size:27px;font-weight:700;padding:6px 34px 8px 28px;border-radius:16px 16px 16px 0;position:relative;z-index:1}
+.sl .tbox{border:2px solid #BFD4EE;border-radius:0 22px 22px 22px;margin-top:-6px;background:#fff}
+.sl .ty{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 8px}.sl .ty>div{display:flex;flex-direction:column;align-items:center;gap:2px;border-left:2px solid #4B5563}.sl .ty>div:first-child{border-left:0}
+.sl .ty .l{font-size:26px;font-weight:700;color:#18212B}.sl .ty .v{font-size:48px;line-height:56px;font-weight:700}.sl .ty .p{font-size:24px;font-weight:600;padding:2px 24px;border-radius:18px;color:#18212B}
+.sl .vd{width:2px;background:#4B5563;align-self:stretch;margin:4px 0}
+.sl h2{font-size:38px;line-height:48px;margin:0 0 4px;font-weight:700}
+.sl table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:27px;color:#14335E}
+.sl th{background:#1A4796;color:#fff;font-weight:700;font-size:25px;padding:8px 18px;white-space:nowrap}.sl th:first-child{border-radius:16px 0 0 16px}.sl th:last-child{border-radius:0 16px 16px 0}
+.sl td{padding:5px 18px;font-weight:700}.sl td:first-child{border-radius:14px 0 0 14px}.sl td:last-child{border-radius:0 14px 14px 0}
+.sl .ic{display:flex;align-items:center;gap:22px}.sl .r{text-align:right}.sl .c{text-align:center}
+.sl tr.tot td{background:#1A4796;color:#fff;font-size:30px;padding:8px 18px}
+.sl .sep th+th,.sl .sep td+td{border-left:3px solid #fff}
+.sl .ban{display:flex;align-items:center;background:#E3EEFA;border-radius:30px;overflow:hidden}
+.sl .ban .lft{display:flex;align-items:center;gap:22px;background:linear-gradient(90deg,#1A4796,#14335E);padding:10px 32px 10px 36px;border-radius:30px}
+.sl .ban .v{font-size:56px;line-height:66px;font-weight:700;color:#FFD23F;white-space:nowrap}
+.sl .ban .t{font-size:32px;font-weight:700;padding:0 0 0 36px}.sl .ban .s{font-size:24px;font-weight:500;color:#2B3A55;padding-left:36px}
+.sl .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.sl .kp>div{display:flex;align-items:center;gap:20px;border-radius:24px;padding:10px 24px;background:linear-gradient(135deg,#EEF5FD,#D7E7F9)}
+.sl .kp .l{font-size:26px;font-weight:700}.sl .kp .v{font-size:54px;line-height:62px;white-space:nowrap;font-weight:700}.sl .kp .v small{font-size:40px;margin-left:8px}
+.sl .kp .w{background:linear-gradient(135deg,#FFF8EC,#FDEFD8)}.sl .kp .dk{background:linear-gradient(135deg,#1A4796,#14335E);color:#fff}.sl .kp .dk .v{color:#FFD23F}.sl .kp .s{font-size:22px;font-weight:500}
+.sl .du{display:flex;align-items:center;gap:22px;border:2px solid #BFD4EE;border-radius:24px;padding:10px 20px;background:linear-gradient(180deg,#F6FAFE,#E9F1FB)}
+.sl .du .t{display:flex;align-items:center;gap:20px;flex:1.25;border-right:3px solid #14335E;padding-right:20px}.sl .du .t .l{font-size:27px;font-weight:700}.sl .du .t .s{font-size:21px;font-weight:500;color:#2B3A55;line-height:28px}
+.sl .du .b{flex:1;background:#fff;border-radius:20px;padding:4px 18px;text-align:center;box-shadow:0 2px 6px rgba(20,51,94,.12)}.sl .du .b .l{display:flex;align-items:center;justify-content:center;gap:12px;font-size:25px;font-weight:700}
+.sl .du .b .v{font-size:44px;line-height:50px;font-weight:700}.sl .du .b.dk{background:linear-gradient(135deg,#1A4796,#14335E);color:#fff}.sl .du .b.dk .v{color:#FFD23F}
+.sl .hb{height:20px;border-radius:10px;background:#EEF1F5;overflow:hidden;min-width:200px}.sl .hb i{display:block;height:100%;background:#D03430;border-radius:10px}
+.sl .nt{font-size:18px;color:#6B7280;margin-top:-8px}
+.sl table.cmp{font-size:22px;border-spacing:0 3px}.sl table.cmp td{padding:2px 18px}.sl table.cmp th{padding:5px 18px;font-size:23px}.sl table.cmp tr.tot td{font-size:24px;padding:4px 18px}.sl table.cmp .hb{height:16px}
 
 .a4{width:794px;height:1123px;box-sizing:border-box;padding:24px 28px 14px;background:#fff;color:#18212B;font-family:'IBM Plex Sans Thai',sans-serif;display:flex;flex-direction:column;gap:8px;overflow:hidden}
 .a4 .hd{display:flex;align-items:flex-end;gap:16px;border-bottom:3px solid #2C64AC;padding-bottom:8px}
@@ -627,59 +637,93 @@ function saveDashImage(){
   saveImage('a4sheet','KEX_Damage_Lost_'+S.dash.month+'_A4.png', function(){ var x=document.getElementById('a4wrap'); if(x) x.innerHTML=''; }, '#FFFFFF');
 }
 /* ============================================================ สไลด์สรุปประชุม KEX (3 หน้า 16:9) */
+/* ไอคอนเส้น (SVG) สำหรับสไลด์ · c = สี · z = ขนาด px */
+var MI={
+  sv:function(z,body,vb){ return '<svg width="'+z+'" height="'+z+'" viewBox="'+(vb||'0 0 64 64')+'" fill="none" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>'; },
+  box:function(c,z,extra){ return MI.sv(z,'<path d="M32 6 56 18v28L32 58 8 46V18Z" stroke="'+c+'" stroke-width="4"/><path d="M8 18l24 12 24-12M32 30v28" stroke="'+c+'" stroke-width="4"/><path d="M20 12l24 12v8" stroke="'+c+'" stroke-width="3"/>'+(extra||'')); },
+  boxes:function(z){ var f='<path d="M0 10 22 0l22 10v24L22 44 0 34Z" fill="#3E8FE0"/><path d="M0 10l22 10 22-10-22-10Z" fill="#8CC4F5"/><path d="M22 20v24l22-10V10Z" fill="#1F6CC8"/><path d="M11 5l22 10" stroke="#fff" stroke-width="2"/>';
+    return '<svg width="'+z+'" height="'+Math.round(z*0.75)+'" viewBox="0 0 96 72">'+'<g transform="translate(40 2)">'+f+'</g><g transform="translate(6 24)">'+f+'</g></svg>'; },
+  broken:function(z){ return MI.box('#D03430',z,'<path d="M44 40l-6 4 5 3-6 5" stroke="#D03430" stroke-width="3"/>'); },
+  boxX:function(z){ return MI.box('#E86A10',z,'<circle cx="48" cy="46" r="11" fill="#fff" stroke="#E86A10" stroke-width="4"/><path d="M44 42l8 8M52 42l-8 8" stroke="#E86A10" stroke-width="4"/>'); },
+  boxMinus:function(z){ return MI.box('#14335E',z,'<circle cx="48" cy="46" r="11" fill="#fff" stroke="#14335E" stroke-width="4"/><path d="M43 46h10" stroke="#14335E" stroke-width="4"/>'); },
+  people:function(z){ var c='#2C64AC'; return MI.sv(z,'<circle cx="32" cy="20" r="9" stroke="'+c+'" stroke-width="4"/><path d="M16 50c0-10 7-16 16-16s16 6 16 16Z" stroke="'+c+'" stroke-width="4"/><circle cx="14" cy="26" r="6" stroke="'+c+'" stroke-width="3.5"/><circle cx="50" cy="26" r="6" stroke="'+c+'" stroke-width="3.5"/><path d="M4 48c0-7 4-11 10-11M60 48c0-7-4-11-10-11" stroke="'+c+'" stroke-width="3.5"/>'); },
+  coins:function(z,c){ c=c||'#1F2A44'; var e=function(y){ return '<ellipse cx="30" cy="'+y+'" rx="20" ry="7" stroke="'+c+'" stroke-width="4" fill="#fff"/>'; };
+    return MI.sv(z,'<path d="M10 22v26c0 4 9 7 20 7s20-3 20-7V22" stroke="'+c+'" stroke-width="4" fill="#fff"/><path d="M10 31c0 4 9 7 20 7s20-3 20-7M10 40c0 4 9 7 20 7s20-3 20-7" stroke="'+c+'" stroke-width="4"/>'+e(22)+'<path d="M40 12c2-4 8-6 14-4" stroke="'+c+'" stroke-width="3"/>'); },
+  coinsGold:function(z){ var s=function(x,y,n){ var o=''; for(var i=0;i<n;i++) o+='<ellipse cx="'+x+'" cy="'+(y-i*7)+'" rx="15" ry="5.5" fill="'+(i===n-1?'#FCD34D':'#F5B400')+'" stroke="#D99A00" stroke-width="1.5"/>'; return o; };
+    return MI.sv(z,s(22,56,4)+s(44,52,6)); },
+  doc:function(z){ var c='#D9480F'; return MI.sv(z,'<path d="M14 6h26l12 12v38H14Z" stroke="'+c+'" stroke-width="4" fill="#fff"/><path d="M40 6v12h12M22 26h22M22 34h22M22 42h12" stroke="'+c+'" stroke-width="3.5"/><path d="M44 44l8 8-6 6-8-8Z" stroke="'+c+'" stroke-width="3" fill="#FDE3D3"/>'); },
+  glass:function(z){ var c='#D99A00'; return MI.sv(z,'<path d="M16 6h32M16 58h32" stroke="'+c+'" stroke-width="5"/><path d="M20 6c0 14 12 16 12 26S20 44 20 58h24c0-14-12-16-12-26S44 20 44 6" stroke="'+c+'" stroke-width="4" fill="#FFF3CC"/><path d="M24 54c2-6 6-8 8-10 2 2 6 4 8 10Z" fill="'+c+'"/>'); },
+  xc:function(z){ return MI.sv(z,'<circle cx="32" cy="32" r="25" stroke="#D03430" stroke-width="5"/><path d="M22 22l20 20M42 22 22 42" stroke="#D03430" stroke-width="5"/>'); },
+  okc:function(z){ return MI.sv(z,'<circle cx="32" cy="32" r="27" fill="#22A045"/><path d="M19 33l9 9 17-18" stroke="#fff" stroke-width="6"/>'); },
+  noc:function(z){ return MI.sv(z,'<circle cx="32" cy="32" r="27" fill="#E5322D"/><path d="M22 22l20 20M42 22 22 42" stroke="#fff" stroke-width="6"/>'); },
+  grayc:function(z){ return MI.sv(z,'<circle cx="32" cy="32" r="27" fill="#9AA3AE"/><path d="M20 32h24" stroke="#fff" stroke-width="6"/>'); },
+  clip:function(z){ return MI.sv(z,'<rect x="10" y="10" width="40" height="50" rx="6" stroke="#fff" stroke-width="4"/><rect x="21" y="5" width="18" height="10" rx="3" fill="#14335E" stroke="#fff" stroke-width="4"/><path d="M18 26h20M18 34h20M18 42h10" stroke="#fff" stroke-width="3.5"/><circle cx="48" cy="48" r="13" fill="#fff"/><path d="M42 48l4 4 8-8" stroke="#14335E" stroke-width="4"/>'); },
+  cal:function(z){ var c='#1A4796'; return MI.sv(z,'<rect x="6" y="12" width="52" height="46" rx="7" stroke="'+c+'" stroke-width="5"/><path d="M6 24h52" stroke="'+c+'" stroke-width="8"/><path d="M18 6v12M46 6v12" stroke="'+c+'" stroke-width="5"/><path d="M16 34h6M29 34h6M42 34h6M16 46h6M29 46h6M42 46h6" stroke="'+c+'" stroke-width="5"/>'); },
+  fast:function(z){ return MI.sv(z,'<path d="M8 14l16 18L8 50M30 14l16 18-16 18" stroke="#F5B400" stroke-width="9"/>'); },
+  target:function(z){ return MI.sv(z,'<circle cx="30" cy="34" r="22" stroke="#fff" stroke-width="4"/><circle cx="30" cy="34" r="12" stroke="#fff" stroke-width="4"/><circle cx="30" cy="34" r="3" fill="#fff"/><path d="M30 34 52 12M46 12h6v6" stroke="#FFD23F" stroke-width="4"/>'); },
+  hand:function(z){ var c='#fff'; return MI.sv(z,'<path d="M24 8l14-6 14 6v16l-14 6-14-6Z" stroke="'+c+'" stroke-width="3"/><path d="M24 8l14 6 14-6M38 14v16" stroke="'+c+'" stroke-width="3"/><path d="M4 44h10l10 4h12a4 4 0 0 1 0 8H22M36 52l18-8a4 4 0 0 1 4 7L38 62H4" stroke="'+c+'" stroke-width="3.5"/>'); }
+};
 function meetSlides(month){
   var cur=S.cases.filter(function(c){ return reportMonth(c)===month; }), N=cur.length;
   var sm=function(arr,f){ return arr.reduce(function(s2,c){ return s2+((typeof f==='function'?f(c):num(c[f]))||0); },0); };
   var m2=function(v){ return Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
-  var thY=function(ym2){ return ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'][Number(ym2.slice(5,7))-1]+' '+(Number(ym2.slice(0,4))+543); };
-  var hd=function(title,sub){ return '<div class="hd"><div><h1>'+title+'</h1><div class="sub">'+sub+'</div><div class="bar"></div></div><div class="lg"><img src="'+LOGO_SRC+'" alt="NiM Express"><div>รอบข้อมูล '+thY(month)+' · ข้อมูล ณ '+thD(S.boot.today)+'</div></div></div>'; };
+  var FM=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  var thY=function(ym2){ return FM[Number(ym2.slice(5,7))-1]+' '+(Number(ym2.slice(0,4))+543); };
+  var thFull=function(d){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||''); return m?Number(m[3])+' '+FM[Number(m[2])-1]+' '+(Number(m[1])+543):''; };
+  var when='รอบข้อมูล '+thY(month)+' | ณ วันที่ '+thFull(S.boot.today);
+  var hd=function(title,sub){ return '<div class="hd"><h1>'+title+'</h1><div class="sub">'+sub+'</div><div class="bar"></div></div>'; };
   var ks=function(c){ return code(c.kex_track); }, st=function(c){ return code(c.status); };
+  var p1=function(a,b){ return b ? (a/b*100).toFixed(1)+'%' : '–'; };
   /* หน้า 1 ภาพรวม */
-  var types=[['สินค้าเสียหาย','เสียหาย','#D03430','#FDEDEC'],['สูญหายทั้งหมด','สูญหาย','#E86A10','#FFF1DC'],['สูญหายบางส่วน','สูญหายบางส่วน','#14335E','#E6EEF9']];
+  var types=[['สินค้าเสียหาย','เสียหาย','#E0302B','#FDE2E1',MI.broken],['สูญหายทั้งหมด','สูญหาย','#E86A10','#FFF0C9',MI.boxX],['สูญหายบางส่วน','สูญหายบางส่วน','#14335E','#E3EEFA',MI.boxMinus]];
   var grp=[
-    ['NIM ปิดจบลูกค้า','ไม่เคลม / ไม่ยื่นเคลม / ไม่เข้าเงื่อนไข',function(c){ return ['X4','X5','X6'].indexOf(st(c))>=0; },'#E3F4EA','#2E9E5B'],
-    ['NIM รับภาระ','ไม่เคลม KEX · NIM จ่ายลูกค้าเอง',function(c){ return ks(c)==='KN'; },'#E6EEF9','#2C64AC'],
-    ['ยื่นเคลม KEX','',function(c){ return KEX_SUB.indexOf(ks(c))>=0; },'#FDEBE3','#E86A10'],
-    ['รอยื่นเคลม KEX','',function(c){ return ks(c)==='K1'; },'#FFF6D6','#D9A400'],
-    ['รอพิจารณาเงื่อนไข','ก่อนยื่นเคลม KEX',function(c){ return st(c)==='A1'||st(c)==='C1'; },'#F1F2F5','#6B7280']];
+    ['NIM ปิดจบลูกค้า','',function(c){ return ['X4','X5','X6'].indexOf(st(c))>=0; },'#E4F3EA',MI.people],
+    ['NIM รับภาระ','',function(c){ return ks(c)==='KN'; },'#E6EEF9',function(z){ return MI.coins(z); }],
+    ['ยื่นเคลม KEX','',function(c){ return KEX_SUB.indexOf(ks(c))>=0; },'#FDE7DD',MI.doc],
+    ['รอยื่นเคลม KEX','',function(c){ return ks(c)==='K1'; },'#FFF3CF',MI.glass],
+    ['รอพิจารณาเงื่อนไข','(ก่อนยื่นเคลม KEX)',function(c){ return st(c)==='A1'||st(c)==='C1'; },'#EEF0F3',MI.grayc]];
   var used={}, rows1=grp.map(function(g){ var a=cur.filter(function(c){ if(used[c.case_id]) return false; if(g[2](c)){ used[c.case_id]=1; return true; } return false; }); return [g,a]; });
   var oth=cur.filter(function(c){ return !used[c.case_id]; });
-  if(oth.length) rows1.push([['อื่น ๆ','',null,'#F1F2F5','#9AA3AE'],oth]);
+  if(oth.length) rows1.push([['อื่น ๆ','',null,'#EEF0F3',MI.grayc],oth]);
   var noKex=rows1[0][1].length+rows1[1][1].length;
-  var s1='<div class="sl">'+hd('ภาพรวมความเสียหายจากการจัดส่ง KEX','ข้อมูลการแจ้งเคลมผ่านระบบ NIM')+
-    '<div class="g" style="grid-template-columns:1fr 1.25fr"><div style="display:flex;flex-direction:column;gap:22px">'+
-      '<div class="box big" style="flex:1"><div class="l">จำนวน Consignment ที่แจ้งเคลมทั้งหมด</div><div class="v">'+N+'<small>Con</small></div></div>'+
-      '<div class="box ty">'+types.map(function(t){ var n=cur.filter(function(c){ return c.incident_type===t[1]; }).length; return '<div><div class="l">'+t[0]+'</div><div class="v" style="color:'+t[2]+'">'+n+' <span style="font-size:30px">Con</span></div><span class="p" style="background:'+t[3]+'">'+pct(n,N)+'</span></div>'; }).join('')+'</div></div>'+
-    '<div><h2>สถานะการดำเนินการเคลม</h2><table><thead><tr><th>สถานะการดำเนินการ</th><th class="r">จำนวน Con</th><th class="r">สัดส่วน</th></tr></thead><tbody>'+
-      rows1.map(function(r){ var g=r[0]; return '<tr><td style="background:'+g[3]+'"><span class="dot" style="background:'+g[4]+'"></span>'+g[0]+(g[1]?'<span style="font-size:17px;font-weight:400;color:#4B5563;margin-left:12px">('+g[1]+')</span>':'')+'</td><td class="r" style="background:'+g[3]+'">'+r[1].length+' Con</td><td class="r" style="background:'+g[3]+'">'+pct(r[1].length,N)+'</td></tr>'; }).join('')+
-      '<tr class="tot"><td>รวม</td><td class="r">'+N+' Con</td><td class="r">'+(N?'100.0%':'–')+'</td></tr></tbody></table></div></div>'+
-    '<div class="ban"><div class="v">'+noKex+' Con ('+pct(noKex,N)+')</div><div><div class="t">NIM ดำเนินการกับลูกค้าโดยไม่ยื่นเคลม KEX</div><div class="s">ผ่านการตรวจสอบข้อเท็จจริง ติดตามสินค้า และกลั่นกรองเงื่อนไขการเคลม (NIM ปิดจบลูกค้า + NIM รับภาระ)</div></div></div></div>';
+  var s1='<div class="sl">'+hd('ภาพรวมความเสียหายจากการจัดส่ง KEX','ข้อมูลการแจ้งเคลมผ่านระบบ NIM | '+when)+
+    '<div style="display:flex;gap:30px;flex:1;min-height:0"><div style="width:700px;flex:none;display:flex;flex-direction:column;gap:14px" class="lc">'+
+      '<div class="cnt"><div><div class="l">จำนวน Consignment ที่แจ้งเคลมทั้งหมด</div><div class="v">'+N+' Con</div></div>'+MI.boxes(150)+'</div>'+
+      '<div style="flex:1;display:flex;flex-direction:column"><span class="tab" style="align-self:flex-start">ประเภทความเสียหาย</span><div class="tbox ty" style="flex:1;align-items:center">'+types.map(function(t){ var n=cur.filter(function(c){ return c.incident_type===t[1]; }).length;
+        return '<div>'+t[4](66)+'<div class="l">'+t[0]+'</div><div class="v" style="color:'+t[2]+'">'+n+' Con</div><span class="p" style="background:'+t[3]+'">'+p1(n,N)+'</span></div>'; }).join('')+'</div></div></div>'+
+    '<div class="vd"></div><div style="flex:1;min-width:0"><h2>สถานะการดำเนินการเคลม</h2><table><thead><tr><th style="padding-left:96px">สถานะการดำเนินการ</th><th class="r">จำนวน Con</th><th class="r">สัดส่วน</th></tr></thead><tbody>'+
+      rows1.map(function(r){ var g=r[0], b='background:'+g[3]; return '<tr><td style="'+b+'"><div class="ic">'+g[4](44)+'<div>'+g[0]+(g[1]?'<div style="font-size:18px;line-height:22px;font-weight:500">'+g[1]+'</div>':'')+'</div></div></td><td class="r" style="'+b+'">'+r[1].length+' Con</td><td class="r" style="'+b+'">'+p1(r[1].length,N)+'</td></tr>'; }).join('')+
+      '<tr class="tot"><td style="padding-left:96px">รวม</td><td class="r">'+N+' Con</td><td class="r">'+(N?'100.0%':'–')+'</td></tr></tbody></table></div></div>'+
+    '<div class="ban"><div class="lft">'+MI.hand(78)+'<div class="v">'+noKex+' Con ('+p1(noKex,N)+')</div></div><div><div class="t">NIM ดำเนินการกับลูกค้าโดยไม่ยื่นเคลม KEX</div><div class="s">ผ่านการตรวจสอบข้อเท็จจริง ติดตามสินค้า และกลั่นกรองเงื่อนไขการเคลม</div></div></div></div>';
   /* หน้า 2 ผลการยื่นเคลม KEX */
   var kx=cur.filter(function(c){ return KEX_SUB.indexOf(ks(c))>=0; });
   var by=function(k){ return kx.filter(function(c){ return ks(c)===k; }); };
   var kd=by('KD'), k3=by('K3'), kr=by('KX'), k2=by('K2'), kc=by('KC'), ap=kd.length+k3.length, dn=ap+kr.length;
   var appeal=k2.filter(function(c){ return num(c.claim_round)>1; }).length;
-  var res=[['อนุมัติ – ได้รับเงินแล้ว',kd,'#E3F4EA','#2E9E5B'],['อนุมัติ – รอโอนเงิน',k3,'#E3F4EA','#2E9E5B'],['ปฏิเสธเคลม',kr,'#FDEDEC','#D03430'],['รอผลพิจารณา'+(appeal?' (อุทธรณ์ '+appeal+')':''),k2,'#FFF6D6','#D9A400'],['ลูกค้ายกเลิกเคลม',kc,'#F1F2F5','#9AA3AE']];
+  var res=[['อนุมัติ – ได้รับเงินแล้ว',kd,'#E4F3EA',MI.okc],['อนุมัติ – รอโอนเงิน',k3,'#E4F3EA',MI.okc],['ปฏิเสธเคลม',kr,'#FDE3E3',MI.noc],['รอผลพิจารณา'+(appeal?' (อุทธรณ์ '+appeal+')':''),k2,'#FFF3CF',MI.glass],['ลูกค้ายกเลิกเคลม',kc,'#EEF0F3',MI.grayc]];
   var dd=kd.map(function(c){ return daysBetween(c.claim_submit_date,c.kex_paid_date); }).filter(function(x){ return x!=null && x>=0; });
   var dTxt=function(v){ return v==null?'–':v+' วัน'; };
   var mn=dd.length?Math.min.apply(null,dd):null, mx=dd.length?Math.max.apply(null,dd):null, av=dd.length?Math.round(dd.reduce(function(a,b){return a+b;},0)/dd.length):null;
-  var s2='<div class="sl">'+hd('สรุปผลการยื่นเคลม KEX','มูลค่า = ยอดเรียกร้อง KEX · อัตราอนุมัติไม่นับเคสรอผลและลูกค้ายกเลิกเคลม')+
-    '<div class="kp"><div><div class="l">จำนวนที่ยื่นเคลม</div><div class="v">'+kx.length+'<small>Con</small></div></div><div style="background:#FFF6E0"><div class="l">ยอดยื่นเคลมทั้งหมด</div><div class="v">'+m2(sm(kx,'claim_amount'))+'<small>บาท</small></div></div>'+
-      '<div class="dk"><div class="l">อัตราการอนุมัติเคลม</div><div class="v">'+(dn?(ap/dn*100).toFixed(1)+'%':'–')+'</div><div class="s">อนุมัติ '+ap+' / อนุมัติ+ปฏิเสธ '+dn+'</div></div></div>'+
-    '<div><table><thead><tr><th>ผลการพิจารณา</th><th class="c">จำนวน Con</th><th class="c">สัดส่วน</th><th class="r">มูลค่า (บาท)</th></tr></thead><tbody>'+
-      res.map(function(r){ return '<tr><td style="background:'+r[2]+'"><span class="dot" style="background:'+r[3]+'"></span>'+r[0]+'</td><td class="c" style="background:'+r[2]+'">'+r[1].length+'</td><td class="c" style="background:'+r[2]+'">'+pct(r[1].length,kx.length)+'</td><td class="r" style="background:'+r[2]+'">'+m2(sm(r[1],'claim_amount'))+'</td></tr>'; }).join('')+
-      '<tr class="tot"><td>รวม</td><td class="c">'+kx.length+'</td><td class="c">'+(kx.length?'100.0%':'–')+'</td><td class="r">'+m2(sm(kx,'claim_amount'))+'</td></tr></tbody></table></div>'+
-    '<div class="du"><div class="t"><div class="l">ระยะเวลาดำเนินการ</div><div class="s">ยื่นเคลม → ได้รับเงิน<br>(KEX อนุมัติ · '+dd.length+' Con)</div></div><div><div class="l">เร็วที่สุด</div><div class="v">'+dTxt(mn)+'</div></div><div class="dk"><div class="l">เฉลี่ย</div><div class="v">'+dTxt(av)+'</div></div><div><div class="l">นานที่สุด</div><div class="v">'+dTxt(mx)+'</div></div></div>'+'</div>';
-  /* หน้า 3 สาเหตุที่ KEX ปฏิเสธ */
+  var s2='<div class="sl" style="gap:16px">'+hd('สรุปผลการยื่นเคลม KEX','ข้อมูลการยื่นเคลม KEX | '+when)+
+    '<div class="kp"><div>'+MI.box('#1A4796',80)+'<div><div class="l">จำนวนที่ยื่นเคลม</div><div class="v">'+kx.length+' Con</div></div></div>'+
+      '<div class="w">'+MI.coinsGold(80)+'<div><div class="l">ยอดยื่นเคลมทั้งหมด</div><div class="v" style="font-size:46px;line-height:58px">'+m2(sm(kx,'claim_amount'))+' <small style="font-size:28px">บาท</small></div></div></div>'+
+      '<div class="dk">'+MI.clip(76)+'<div style="text-align:center;flex:1"><div class="l">อัตราการอนุมัติเคลม</div><div class="v" style="font-size:60px;line-height:66px">'+(dn?(ap/dn*100).toFixed(1)+'%':'–')+'</div><div class="s">(อนุมัติ '+ap+' / อนุมัติ+ปฏิเสธ '+dn+')</div></div></div></div>'+
+    '<div><span class="tab">ผลการพิจารณาเคลม KEX</span><div class="tbox" style="padding:6px 16px 2px"><table class="sep" style="font-size:24px;border-spacing:0 3px"><thead><tr><th class="c" style="width:40%">ผลการพิจารณา</th><th class="c">จำนวน Con</th><th class="c">สัดส่วน</th><th class="c">มูลค่า (บาท)</th></tr></thead><tbody>'+
+      res.map(function(r){ var b='background:'+r[2]+';padding-top:2px;padding-bottom:2px'; return '<tr><td style="'+b+'"><div class="ic" style="padding-left:50px">'+r[3](34)+r[0]+'</div></td><td class="c" style="'+b+'">'+r[1].length+'</td><td class="c" style="'+b+'">'+p1(r[1].length,kx.length)+'</td><td class="c" style="'+b+'">'+m2(sm(r[1],'claim_amount'))+'</td></tr>'; }).join('')+
+      '<tr class="tot"><td class="c" style="font-size:27px;padding:5px">รวม</td><td class="c" style="font-size:27px;padding:5px">'+kx.length+'</td><td class="c" style="font-size:27px;padding:5px">'+(kx.length?'100.0%':'–')+'</td><td class="c" style="font-size:27px;padding:5px">'+m2(sm(kx,'claim_amount'))+'</td></tr></tbody></table></div></div>'+
+    '<div class="du"><div class="t">'+MI.cal(60)+'<div><div class="l">ระยะเวลาดำเนินการ</div><div class="s">ตั้งแต่ยื่นเคลมจนได้รับเงิน (KEX อนุมัติ · '+dd.length+' Con)</div></div></div>'+
+      '<div class="b"><div class="l">'+MI.fast(34)+'เร็วที่สุด</div><div class="v">'+dTxt(mn)+'</div></div><div class="b dk"><div class="l">'+MI.target(38)+'เฉลี่ย</div><div class="v">'+dTxt(av)+'</div></div><div class="b"><div class="l">'+MI.glass(34)+'นานที่สุด</div><div class="v">'+dTxt(mx)+'</div></div></div></div>';
+  /* หน้า 3 สาเหตุที่ KEX ปฏิเสธ (หน้าใหม่ · แบบเดียวกับหน้า 2) */
   var rg=rejGroups(kr), mxn=Math.max.apply(null,rg.map(function(g){ return g[1].length; }).concat([1]));
-  var s3='<div class="sl">'+hd('สาเหตุที่ KEX ปฏิเสธเคลม','แยกตามสาเหตุที่ KEX แจ้ง')+
-    '<div class="kp"><div style="background:#FDEDEC"><div class="l" style="color:#B42318">KEX ปฏิเสธเคลม</div><div class="v" style="color:#B42318">'+kr.length+'<small>Con</small></div><div class="s">'+pct(kr.length,dn)+' ของเคสที่ได้ผลแล้ว ('+dn+' Con)</div></div>'+
-      '<div style="background:#FFF6E0"><div class="l">มูลค่าที่ถูกปฏิเสธ</div><div class="v">'+m2(sm(kr,'claim_amount'))+'<small>บาท</small></div></div>'+
-      '<div class="dk"><div class="l">สาเหตุอันดับ 1</div><div class="v" style="font-size:38px;line-height:52px;margin-top:8px">'+(rg.length&&rg[0][0]!==REJ_NONE?esc(rg[0][0]):'–')+'</div><div class="s">'+(rg.length&&rg[0][0]!==REJ_NONE?rg[0][1].length+' Con':'')+'</div></div></div>'+
-    (kr.length?'<div><table'+(rg.length>5?' class="cmp"':'')+'><thead><tr><th>สาเหตุ</th><th class="c">จำนวน Con</th><th class="c">สัดส่วน</th><th style="width:26%"></th><th class="r">มูลค่า (บาท)</th></tr></thead><tbody>'+
-      rg.map(function(g){ var bg=g[0]===REJ_NONE?'#F1F2F5':'#FFF5F4'; return '<tr><td style="background:'+bg+'">'+esc(g[0])+'</td><td class="c" style="background:'+bg+'">'+g[1].length+'</td><td class="c" style="background:'+bg+'">'+pct(g[1].length,kr.length)+'</td><td style="background:'+bg+'"><div class="hb"><i style="width:'+(g[1].length/mxn*100).toFixed(1)+'%'+(g[0]===REJ_NONE?';background:#9AA3AE':'')+'"></i></div></td><td class="r" style="background:'+bg+'">'+m2(sm(g[1],'claim_amount'))+'</td></tr>'; }).join('')+
-      '<tr class="tot"><td>รวม</td><td class="c">'+kr.length+'</td><td class="c">100.0%</td><td></td><td class="r">'+m2(sm(kr,'claim_amount'))+'</td></tr></tbody></table></div>'
-      :'<div class="box" style="font-size:30px;text-align:center;padding:60px">รอบนี้ยังไม่มีเคสที่ KEX ปฏิเสธ</div>')+
+  var top=rg.length&&rg[0][0]!==REJ_NONE?rg[0]:null;
+  var s3='<div class="sl" style="gap:16px">'+hd('สาเหตุที่ KEX ปฏิเสธเคลม','แยกตามสาเหตุที่ KEX แจ้ง | '+when)+
+    '<div class="kp"><div style="background:linear-gradient(135deg,#FFF1F1,#FBDADA)">'+MI.noc(72)+'<div><div class="l">KEX ปฏิเสธเคลม</div><div class="v" style="color:#C62F2A">'+kr.length+' Con</div><div class="s">'+p1(kr.length,dn)+' ของเคสที่ได้ผล</div></div></div>'+
+      '<div class="w">'+MI.coinsGold(80)+'<div><div class="l">มูลค่าที่ถูกปฏิเสธ</div><div class="v" style="font-size:46px;line-height:58px">'+m2(sm(kr,'claim_amount'))+' <small style="font-size:28px">บาท</small></div></div></div>'+
+      '<div class="dk">'+MI.clip(76)+'<div style="flex:1;min-width:0"><div class="l">สาเหตุอันดับ 1</div><div class="v" style="font-size:'+(top&&top[0].length>16?28:36)+'px;line-height:40px;margin-top:4px;white-space:normal">'+(top?esc(top[0]):'–')+'</div><div class="s">'+(top?top[1].length+' Con · '+p1(top[1].length,kr.length):'')+'</div></div></div></div>'+
+    (kr.length?'<div><span class="tab">สาเหตุที่ KEX ปฏิเสธ</span><div class="tbox" style="padding:6px 16px 2px"><table class="sep'+(rg.length>5?' cmp':'')+'"><thead><tr><th style="width:36%">สาเหตุ</th><th class="c">จำนวน Con</th><th class="c">สัดส่วน</th><th class="c" style="width:22%"></th><th class="c">มูลค่า (บาท)</th></tr></thead><tbody>'+
+      rg.map(function(g){ var none=g[0]===REJ_NONE, b='background:'+(none?'#EEF0F3':'#FDECEC'); return '<tr><td style="'+b+'">'+esc(g[0])+'</td><td class="c" style="'+b+'">'+g[1].length+'</td><td class="c" style="'+b+'">'+p1(g[1].length,kr.length)+'</td><td style="'+b+'"><div class="hb"><i style="width:'+(g[1].length/mxn*100).toFixed(1)+'%'+(none?';background:#9AA3AE':'')+'"></i></div></td><td class="c" style="'+b+'">'+m2(sm(g[1],'claim_amount'))+'</td></tr>'; }).join('')+
+      '<tr class="tot"><td>รวม</td><td class="c">'+kr.length+'</td><td class="c">100.0%</td><td></td><td class="c">'+m2(sm(kr,'claim_amount'))+'</td></tr></tbody></table></div></div>'
+      :'<div class="tbox" style="border-radius:22px;font-size:32px;text-align:center;padding:60px">รอบนี้ยังไม่มีเคสที่ KEX ปฏิเสธ</div>')+
     (rg.some(function(g){ return g[0]===REJ_NONE; })?'<div class="nt">ยังไม่ระบุสาเหตุ = เคสที่ปิดก่อนเริ่มเก็บสาเหตุ · เลือกสาเหตุเพิ่มได้ในหน้าเคส</div>':'')+'</div>';
   return [s1,s2,s3];
 }
