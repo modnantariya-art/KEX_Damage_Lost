@@ -10,7 +10,7 @@
 var TEAM_PASSWORD = 'เปลี่ยนรหัสนี้';
 /* ▲▲▲ ---------------------------------------------------------------------------------- ▲▲▲ */
 
-var VERSION = 'ลูกค้ายกเลิกเคลม หลังแจ้ง KEX (17 ธ.ค.)';
+var VERSION = 'สาเหตุที่ KEX ปฏิเสธ (17 ธ.ค.)';
 /* รอลูกค้ายื่นเคลม (A1) เกินกี่วันนับจากวันที่บันทึกเคส → ปิดอัตโนมัติเป็น "ลูกค้าไม่ยื่นเคลม" (X5) · ทำงานทุกเช้า 08:00 */
 var AUTO_CLOSE_DAYS = 5;
 var CURRENT_USER = '';
@@ -107,7 +107,8 @@ var EXTRA_COLS = [
   ['overpay_date', 'วันที่จัดการยอดโอนเกิน', 'dd/mm/yyyy'],
   ['overpay_note', 'หมายเหตุยอดโอนเกิน', '@'],
   ['cancel_date', 'วันที่ลูกค้าแจ้งยกเลิกเคลม', 'dd/mm/yyyy'],
-  ['cancel_reason', 'เหตุผลลูกค้ายกเลิกเคลม', '@']
+  ['cancel_reason', 'เหตุผลลูกค้ายกเลิกเคลม', '@'],
+  ['reject_category', 'สาเหตุที่ KEX ปฏิเสธ', '@']
 ];
 /* วิธีจัดการยอดที่ KEX โอนเกิน */
 var OVERPAY_ACTIONS = ['โอนคืน KEX', 'KEX หักรอบถัดไป', 'NIM เก็บไว้ (KEX ยืนยัน)', 'อื่น ๆ'];
@@ -133,6 +134,23 @@ function autoMonth_(d) {
 var PRODUCT_GROUPS = ['ของเหลวและเครื่องดื่ม', 'อาหารแห้งและอาหารแปรรูป', 'ผลไม้สด', 'เครื่องใช้ไฟฟ้าและอุปกรณ์อิเล็กทรอนิกส์',
   'สื่อสิ่งพิมพ์และของตกแต่ง', 'ยาและผลิตภัณฑ์สุขภาพ', 'อะไหล่และอุปกรณ์ช่าง', 'ของเหลวและสารเคมี', 'สินค้าอื่น ๆ', 'สินค้าไม่ระบุรายละเอียด'];
 var PRODUCT_GROUP_COL = 21;
+/* สาเหตุที่ KEX ปฏิเสธ (ชีต Lists คอลัมน์ที่หัวตาราง = REJECT_CAT_HEAD · ระบบเพิ่มต่อท้ายให้ครั้งแรก · แก้/เพิ่มเองได้) */
+var REJECT_CAT_HEAD = 'สาเหตุ KEX ปฏิเสธ';
+var REJECT_CATS = ['แจ้งเคลมเกินกำหนดเวลา', 'เอกสารไม่สมบูรณ์', 'รูปภาพไม่สมบูรณ์', 'สินค้าไม่ได้สูญหาย', 'สินค้าไม่เข้าเงื่อนไขการเคลม',
+  'บรรจุภัณฑ์ไม่เหมาะสม', 'ความเสียหายไม่ได้เกิดจากการขนส่ง', 'อื่น ๆ (ระบุในรายละเอียด)'];
+/** คอลัมน์สาเหตุ KEX ปฏิเสธในชีต Lists · ยังไม่มี = เพิ่มต่อท้ายพร้อมรายการตั้งต้น */
+function rejectCatCol_(ls) {
+  var w = Math.max(ls.getLastColumn(), PRODUCT_GROUP_COL);
+  var head = ls.getRange(1, 1, 1, w).getValues()[0].map(function (v) { return String(v).trim(); });
+  var i = head.indexOf(REJECT_CAT_HEAD);
+  if (i >= 0) return i + 1;
+  var col = w + 1;
+  ls.getRange(1, col).setValue(REJECT_CAT_HEAD);
+  ls.getRange(2, col, REJECT_CATS.length, 1).setValues(REJECT_CATS.map(function (g) { return [g]; }));
+  return col;
+}
+/** สาเหตุ + รายละเอียด สำหรับบันทึกประวัติ */
+function rejectTxt_(d) { return [d.reject_category, d.reject_reason].filter(function (v) { return !blank_(v); }).join(' · '); }
 
 var DATE_KEYS = ['status_changed_at', 'opened_at', 'closed_at', 'kex_notice_date', 'incident_date', 'cc_date',
   'cc_notify_kex_date', 'intent_date', 'goods_done_date', 'claim_submit_date', 'kex_decision_date', 'appeal_date',
@@ -403,17 +421,17 @@ function runAction_(action, d, today) {
       if (ks === 'K3' && !blank_(d.kex_paid_amount)) { res.message = 'รับเงินจาก KEX แล้ว อุทธรณ์ไม่ได้'; return res; }
       if (!need(['appeal_date', 'appeal_reason'])) return res;
       res.log = 'อุทธรณ์ — ผลเดิม: ' + d.kex_decision + (d.approved_amount !== '' ? ' ' + d.approved_amount : '') +
-        (d.reject_reason ? ' (' + d.reject_reason + ')' : '') + ' · เหตุผลอุทธรณ์: ' + d.appeal_reason;
+        (rejectTxt_(d) ? ' (' + rejectTxt_(d) + ')' : '') + ' · เหตุผลอุทธรณ์: ' + d.appeal_reason;
       d.claim_round = (Number(d.claim_round) || 1) + 1;
-      d.kex_decision = ''; d.kex_decision_date = ''; d.approved_amount = ''; d.reject_reason = '';
+      d.kex_decision = ''; d.kex_decision_date = ''; d.approved_amount = ''; d.reject_reason = ''; d.reject_category = '';
       setKex('K2');
       break;
     case 'kex_close_reject':
       if (cs !== 'C2' || ks !== 'K2') return wrong();
       if (d.kex_decision !== 'ปฏิเสธ') { res.missing = ['kex_decision']; res.message = 'ปิดฝั่ง KEX ได้เมื่อผล KEX = ปฏิเสธ'; return res; }
-      if (!need(['reject_reason', 'kex_decision_date'])) return res;
+      if (!need(['reject_category', 'reject_reason', 'kex_decision_date'])) return res;
       setKex('KX');
-      res.log = 'KEX ปฏิเสธ: ' + d.reject_reason;
+      res.log = 'KEX ปฏิเสธ: ' + rejectTxt_(d);
       break;
     case 'kex_noclaim':
       /* ไม่แจ้งเคลม KEX เลย (เช่น สินค้าที่ KEX ไม่รับเคลม หรือความผิดฝั่ง NIM) · NIM รับภาระเอง */
@@ -449,7 +467,7 @@ function runAction_(action, d, today) {
       if (cs !== 'C2' || (ks !== 'K2' && ks !== 'KX') || ns !== 'N2') return wrong();
       if (!need(['cancel_date', 'cancel_reason'])) return res;
       res.log = 'ลูกค้ายกเลิกเคลม · แจ้งวันที่ ' + d.cancel_date + ' · ' + d.cancel_reason + ' · ผล KEX เดิม: ' +
-        (emptyField_('kex_decision', d.kex_decision) ? 'ยังไม่มีผล' : d.kex_decision) + (d.reject_reason ? ' (' + d.reject_reason + ')' : '') +
+        (emptyField_('kex_decision', d.kex_decision) ? 'ยังไม่มีผล' : d.kex_decision) + (rejectTxt_(d) ? ' (' + rejectTxt_(d) + ')' : '') +
         (d.kex_claim_no ? ' · เลขเคลม KEX ' + d.kex_claim_no : '');
       setKex('KC');
       setNim('NC');
@@ -634,7 +652,8 @@ function getBootstrap() {
     ls.getRange(1, PRODUCT_GROUP_COL).setValue('กลุ่มสินค้า');
     ls.getRange(2, PRODUCT_GROUP_COL, PRODUCT_GROUPS.length, 1).setValues(PRODUCT_GROUPS.map(function (g) { return [g]; }));
   }
-  var grid = ls.getRange(1, 1, 101, PRODUCT_GROUP_COL).getValues();
+  var rcCol = rejectCatCol_(ls);
+  var grid = ls.getRange(1, 1, 101, Math.max(PRODUCT_GROUP_COL, rcCol)).getValues();
   var statuses = [];
   for (var r = 1; r <= LISTS_STATUS_ROWS; r++) {
     if (grid[r][0] === '') continue;
@@ -643,6 +662,7 @@ function getBootstrap() {
   var colKeys = { 7: 'incident_type', 8: 'damage_type', 9: 'cause', 10: 'cc_action', 11: 'claim_intent',
     12: 'kex_decision', 13: 'service_type', 14: 'customer_type', 15: 'owner', 16: 'origin_dc', 17: 'dest_province',
     18: 'unit', 19: 'incident_location', 20: 'channel', 21: 'product_group' };
+  colKeys[rcCol] = 'reject_category';
   var lists = {};
   Object.keys(colKeys).forEach(function (c) {
     var items = [];
@@ -1230,14 +1250,14 @@ var STEP_RULES = {
   eligible: { at: ['status', 'C1'], need: ['cust_claim_date', 'goods_value'] },
   kex_submit: { at: ['kex_track', 'K1'], need: ['claim_submit_date', 'claim_amount'] },
   kex_result: { at: ['kex_track', 'K2'], need: ['kex_decision', 'kex_decision_date', 'approved_amount'] },
-  kex_close_reject: { at: ['kex_track', 'K2'], need: ['kex_decision', 'kex_decision_date', 'reject_reason'] },
+  kex_close_reject: { at: ['kex_track', 'K2'], need: ['kex_decision', 'kex_decision_date', 'reject_category', 'reject_reason'] },
   kex_noclaim: { at: ['kex_track', 'K1'], need: ['reject_reason'] },
   kex_paid: { at: ['kex_track', 'K3'], need: ['kex_paid_date', 'kex_paid_amount'] },
   nim_paid: { at: ['nim_track', 'N2'], need: ['cust_paid_date', 'cust_paid_amount'] },
   nim_nopay: { at: ['nim_track', 'N2'], need: [] }
 };
 var STATUS_FIELDS = ['goods_value', 'cust_claim_date', 'nim_claim_no', 'claim_submit_date', 'kex_claim_no', 'claim_amount', 'kex_decision',
-  'kex_decision_date', 'approved_amount', 'reject_reason', 'kex_paid_date', 'kex_paid_amount', 'kex_payment_ref', 'cust_paid_date', 'cust_paid_amount'];
+  'kex_decision_date', 'approved_amount', 'reject_category', 'reject_reason', 'kex_paid_date', 'kex_paid_amount', 'kex_payment_ref', 'cust_paid_date', 'cust_paid_amount'];
 
 /** เรียกจากเมนู */
 function updateStatusFromSheet() {
