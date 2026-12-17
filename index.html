@@ -358,12 +358,14 @@ var FD = {
   cust_paid_date:{ l:'วันที่โอนเงินลูกค้า', t:'date' },
   overpay_action:{ l:'วิธีจัดการยอดที่ KEX โอนเกิน', t:'select', list:'overpay_action' },
   overpay_date:{ l:'วันที่จัดการเสร็จ', t:'date' },
+  cancel_date:{ l:'วันที่ลูกค้าแจ้งยกเลิก', t:'date' },
+  cancel_reason:{ l:'เหตุผลที่ลูกค้ายกเลิก', t:'textarea', wide:true, hint:'เช่น ลูกค้าได้รับสินค้าครบแล้ว / สินค้าไม่ได้สูญหาย' },
   overpay_note:{ l:'หมายเหตุ / เลขอ้างอิง', t:'text' },
   cust_paid_amount:{ l:'ยอดโอนให้ลูกค้า (บาท)', t:'money', hint:'ตั้งต้นจากยอดเรียกร้อง' }
 };
 var REQ = ['prescreen','product_group','size','source','owner','kex_notice_date','cust_claim_date','nim_claim_no','tracking_no','nim_tracking_no','incident_type','origin_dc','sender',
   'product_desc','goods_value','claim_submit_date','claim_amount','kex_decision',
-  'kex_decision_date','kex_paid_date','kex_paid_amount','cust_paid_date','cust_paid_amount','appeal_date','appeal_reason'];
+  'kex_decision_date','kex_paid_date','kex_paid_amount','cust_paid_date','cust_paid_amount','appeal_date','appeal_reason','cancel_date','cancel_reason'];
 function labelOf(k){ return FD[k] ? FD[k].l : k; }
 
 /* ============================================================ utils */
@@ -403,14 +405,14 @@ var INFO_KEYS = ['product_group','size','bill_date','kex_send_date'];
 function missingInfo(c){ return INFO_KEYS.filter(function(k){ return !c[k]; }); }
 function tone(cd){
   if(cd.charAt(0)==='X') return 'background:#18212B;color:#fff';
-  if(['KD','ND','KX','KN','NX'].indexOf(cd)>=0) return 'background:#EBEDF0;color:#374151';
+  if(['KD','ND','KX','KN','NX','KC','NC'].indexOf(cd)>=0) return 'background:#EBEDF0;color:#374151';
   if(['C2','K1','K2','K2A','K3','N2'].indexOf(cd)>=0) return 'background:#FBDDB8;color:#7C2D12';
   return 'background:#E1EBF7;color:#1F4A85';
 }
 /* ชื่อที่แสดงบนหน้าจอ (ไม่มีรหัส) — ใน Sheet ยังเก็บรหัสไว้ใช้ภายใน */
 var TASK = { A1:'รอลูกค้ายื่นเคลม', C1:'รอพิจารณาเงื่อนไข', K1:'รอแจ้งเคลม KEX', K2:'รอผล KEX', K2A:'รอผลอุทธรณ์ KEX', K3:'รอเงิน KEX', N2:'รอโอนลูกค้า' };
-var CLOSE = { X1:'เคลมสำเร็จ', X2:'KEX ปฏิเสธ · NIM จ่ายเอง', X3:'KEX ปฏิเสธ · ไม่จ่าย', X4:'ไม่เคลม', X5:'ลูกค้าไม่ยื่นเคลม', X6:'ไม่เข้าเงื่อนไข', X7:'NIM จ่ายเอง (ไม่เคลม KEX)' };
-var DONE = { KD:'ได้รับเงิน KEX แล้ว', KX:'KEX ปฏิเสธ', KN:'ไม่เคลม KEX (NIM รับภาระ)', ND:'โอนลูกค้าแล้ว', NX:'ไม่จ่ายลูกค้า' };
+var CLOSE = { X1:'เคลมสำเร็จ', X2:'KEX ปฏิเสธ · NIM จ่ายเอง', X3:'KEX ปฏิเสธ · ไม่จ่าย', X4:'ไม่เคลม', X5:'ลูกค้าไม่ยื่นเคลม', X6:'ไม่เข้าเงื่อนไข', X7:'NIM จ่ายเอง (ไม่เคลม KEX)', X8:'ลูกค้ายกเลิกเคลม' };
+var DONE = { KC:'ยกเลิกเคลมกับ KEX', NC:'ลูกค้ายกเลิก ไม่ต้องโอน', KD:'ได้รับเงิน KEX แล้ว', KX:'KEX ปฏิเสธ', KN:'ไม่เคลม KEX (NIM รับภาระ)', ND:'โอนลูกค้าแล้ว', NX:'ไม่จ่ายลูกค้า' };
 function nameOf(st){
   var cd=code(st);
   if(TASK[cd]) return TASK[cd];
@@ -639,7 +641,7 @@ function viewDashboard(){
   var stc=function(arr,codes){ return arr.filter(function(c){ return codes.indexOf(code(c.status))>=0; }); };
   var fC1=stc(filed,['A1','C1']), fEl=filed.filter(function(c){ return !!c.kex_track; }), fX6=stc(filed,['X6']).filter(function(c){ return !c.kex_track; }), fOther=stc(filed,['X4','X5']).filter(function(c){ return !c.kex_track; });
   var elKex=fEl.filter(function(c){ return code(c.kex_track)!=='KN'; }), elKN=fEl.filter(function(c){ return code(c.kex_track)==='KN'; });
-  var nd=fEl.filter(function(c){ return code(c.nim_track)==='ND'; }), n2=fEl.filter(function(c){ return code(c.nim_track)==='N2'; });
+  var nd=fEl.filter(function(c){ return code(c.nim_track)==='ND'; }), n2=fEl.filter(function(c){ return code(c.nim_track)==='N2'; }), ncx=fEl.filter(function(c){ return code(c.nim_track)==='NC'; });
   var sumF=function(arr,f){ return arr.reduce(function(s,c){ return s+(typeof f==='function'?f(c):(num(c[f])||0)); },0); };
   var nfWait=stc(notFiled,['A1','C1','C2']), nfClosed=notFiled.filter(function(c){ return closed(c.status); });
   var why=[['ลูกค้าไม่ยื่นเคลม',stc(nfClosed,['X5'])],['ไม่ประสงค์เคลม',stc(nfClosed,['X4'])],['ตรวจเบื้องต้นไม่ผ่าน',stc(nfClosed,['X6'])],['อื่น ๆ',nfClosed.filter(function(c){ return ['X4','X5','X6'].indexOf(code(c.status))<0; })]].filter(function(w){return w[1].length;});
@@ -653,7 +655,7 @@ function viewDashboard(){
       (fEl.length?'<div class="fsub">'+
         (elKex.length?'<span'+drillAttr('เคลมกับ KEX',elKex)+'>เคลมกับ KEX <b>'+elKex.length+' เคส</b></span>':'')+
         (elKN.length?' · <span'+drillAttr('ไม่เคลม KEX (NIM รับภาระ)',elKN)+'>ไม่เคลม KEX (NIM รับภาระ) <b>'+elKN.length+' เคส · '+int(sumF(elKN,function(c){return dueAmount(c)||0;}))+' บาท</b></span>':'')+
-        '<br>โอนเงินลูกค้า: '+(nd.length?'<span'+drillAttr('โอนลูกค้าแล้ว',nd)+'><b>โอนแล้ว '+nd.length+' เคส · '+int(sumF(nd,'cust_paid_amount'))+' บาท</b></span>':'ยังไม่มีโอน')+(n2.length?' · <span'+drillAttr('รอโอนลูกค้า',n2)+'>รอโอน '+n2.length+' เคส</span>':'')+'</div>':'')+
+        '<br>โอนเงินลูกค้า: '+(nd.length?'<span'+drillAttr('โอนลูกค้าแล้ว',nd)+'><b>โอนแล้ว '+nd.length+' เคส · '+int(sumF(nd,'cust_paid_amount'))+' บาท</b></span>':'ยังไม่มีโอน')+(n2.length?' · <span'+drillAttr('รอโอนลูกค้า',n2)+'>รอโอน '+n2.length+' เคส</span>':'')+(ncx.length?' · <span'+drillAttr('ลูกค้ายกเลิกเคลม',ncx)+'>ลูกค้ายกเลิก '+ncx.length+' เคส</span>':'')+'</div>':'')+
       frow('ไม่เข้าเงื่อนไข',fX6,N,2,'#C5CBD3')+
       frow('ปิดแล้ว · ไม่เคลม',fOther,N,2,'#C5CBD3')+
       frow('ไม่ได้ยื่นเคลม',notFiled,N,1,'#9AA3AE',true)+
@@ -674,10 +676,10 @@ function viewDashboard(){
     tile('ค้างรับจาก KEX',int(recvAmt),'บาท · '+recv.length+' เคส · อนุมัติแล้วยังไม่ได้เงิน',recvAmt?'warn':'',drillAttr('ค้างรับจาก KEX',recv))+
     tile('KEX โอนเกิน รอจัดการ',int(sumF(ovr,overpay)),'บาท · '+ovr.length+' เคส',ovr.length?'warn':'',drillAttr('KEX โอนเกิน รอจัดการ',ovr))+'</div>';
   var lateK=function(arr){ return arr.filter(function(c){ return slaItems(c).some(function(i){ return i.late && i.code.charAt(0)==='K'; }); }); };
-  var KS=[['K1','รอแจ้งเคลม KEX','#C2560C'],['K2','รอผล KEX','#C2560C'],['K2A','รอผลอุทธรณ์ KEX','#C2560C'],['K3','รอเงิน KEX','#C2560C'],['KD','ได้เงิน KEX แล้ว','#6B7280'],['KX','KEX ปฏิเสธ','#6B7280']];
+  var KS=[['K1','รอแจ้งเคลม KEX','#C2560C'],['K2','รอผล KEX','#C2560C'],['K2A','รอผลอุทธรณ์ KEX','#C2560C'],['K3','รอเงิน KEX','#C2560C'],['KD','ได้เงิน KEX แล้ว','#6B7280'],['KX','KEX ปฏิเสธ','#6B7280'],['KC','ลูกค้ายกเลิกเคลม','#9AA3AE']];
   var lateAll=lateK(kx);
   var krows=KS.map(function(k){ var rs=kx.filter(function(c){ return kexCode(c)===k[0]; }); if(!rs.length) return ''; var lt=lateK(rs);
-    return '<tr'+drillAttr(k[1],rs)+'><td class="nw">'+k[1]+'</td><td class="r"><b>'+rs.length+'</b></td><td class="r">'+pct(rs.length,kx.length)+'</td><td style="width:28%;min-width:60px"><div class="pb"><i style="width:'+(rs.length/kx.length*100).toFixed(1)+'%;background:'+k[2]+'"></i></div></td><td class="r'+(lt.length?' sla':'')+'">'+(['KD','KX'].indexOf(k[0])>=0?'–':lt.length)+'</td><td class="r">'+int(sumF(rs,'claim_amount'))+'</td></tr>'; }).join('');
+    return '<tr'+drillAttr(k[1],rs)+'><td class="nw">'+k[1]+'</td><td class="r"><b>'+rs.length+'</b></td><td class="r">'+pct(rs.length,kx.length)+'</td><td style="width:28%;min-width:60px"><div class="pb"><i style="width:'+(rs.length/kx.length*100).toFixed(1)+'%;background:'+k[2]+'"></i></div></td><td class="r'+(lt.length?' sla':'')+'">'+(['KD','KX','KC'].indexOf(k[0])>=0?'–':lt.length)+'</td><td class="r">'+int(sumF(rs,'claim_amount'))+'</td></tr>'; }).join('');
   var dec=kx.filter(kexDecided), ok=dec.filter(function(c){ return c.kex_decision!=='ปฏิเสธ'; });
   var aDec=avgDays(kx,'claim_submit_date','kex_decision_date'), aPay=avgDays(kx,'claim_submit_date','kex_paid_date');
   var slaTxt=function(cd){ var st=stOf(cd); return st && st.sla!=null ? st.sla : '–'; };
@@ -963,6 +965,14 @@ function stepPanel(c, used){
 /* ยกเลิกเคลม: เข้าเงื่อนไขแล้วแต่ตรวจพบว่าไม่ต้องเคลม · ทำได้ก่อนยื่น KEX และก่อนโอนลูกค้า */
 function cancelBox(c,used){
   var ks=code(c.kex_track), ns=code(c.nim_track);
+  if((ks==='K2'||ks==='KX') && ns==='N2'){
+    if(!stOf('X8')) return ''; /* ตัวเชื่อมยังเป็นรุ่นเก่า: ยังไม่มีคำสั่งลูกค้ายกเลิกเคลม */
+    return '<div class="subhead">ลูกค้ายกเลิกเคลม (แจ้ง KEX แล้ว · ยังไม่ได้โอนลูกค้า)</div>'+
+      '<div class="desc" style="font-size:13px">ใช้เมื่อลูกค้าแจ้งว่าไม่ขอรับเงินเคลมแล้ว เช่น ได้รับสินค้าครบ / สินค้าไม่ได้สูญหาย → ปิดเคสเป็น <b>ลูกค้ายกเลิกเคลม</b> · ฝั่ง KEX บันทึกเป็น <b>ยกเลิกเคลมกับ KEX</b> · ไม่นับในยอดค้างรับ KEX และยอดที่ต้องโอนลูกค้า</div>'+
+      fgrid(['cancel_date','cancel_reason'],c,used)+
+      note('อย่าลืมแจ้ง KEX ให้ยกเลิกเคลม'+(c.kex_claim_no?' เลขเคลม '+esc(c.kex_claim_no):'')+' ด้วย')+
+      acts(abtn('cust_cancel','ลูกค้ายกเลิกเคลม → ปิดเคส','dark'));
+  }
   if((ks!=='K1' && ks!=='KN') || ns!=='N2') return '';
   if(!c.not_eligible_reason && ks==='KN' && /ไม่เสียหาย/.test(c.reject_reason||'')) c.not_eligible_reason=c.reject_reason;
   return '<div class="subhead">ยกเลิกเคลม (ยังไม่ได้ยื่น KEX · ยังไม่ได้โอนลูกค้า)</div>'+
@@ -1049,6 +1059,7 @@ function closedPanel(c, used){
   var k=code(c.status), rows=[['ปิดเมื่อ',fmtD(c.closed_at)]];
   if(k==='X1'||k==='X2'||k==='X3') rows=rows.concat([['ยอดเรียกร้อง',money(c.claim_amount)],['รับจาก KEX',money(c.kex_paid_amount)],['โอนลูกค้า',money(c.cust_paid_amount)]]);
   if(k==='X7') rows=rows.concat([['เหตุผลที่ไม่เคลม KEX',esc(c.reject_reason)],['โอนลูกค้า (NIM รับภาระ)',money(c.cust_paid_amount)]]);
+  if(k==='X8') rows=rows.concat([['วันที่ลูกค้าแจ้งยกเลิก',fmtD(c.cancel_date)],['เหตุผลที่ลูกค้ายกเลิก',esc(c.cancel_reason)],['ผล KEX ก่อนยกเลิก',esc(c.kex_decision)+(c.reject_reason?' · '+esc(c.reject_reason):'')],['ยอดเรียกร้อง',money(c.claim_amount)]]);
   if(k==='X4'||k==='X6') rows.push(['เหตุผล',esc(c.not_eligible_reason || c.claim_intent)],['ความประสงค์ผู้รับ',esc(c.cc_action)]);
   var re='';
   if(['X4','X5','X6'].indexOf(k)>=0 && !c.kex_track){
@@ -1151,7 +1162,8 @@ var CONFIRM = {
   reopen:'เปิดเคสนี้กลับมาพิจารณาเงื่อนไขใหม่?',
   not_eligible:'ปิดเคสเป็น “ไม่เข้าเงื่อนไข”?',
   kex_close_reject:'ปิดฝั่ง KEX แบบ KEX ปฏิเสธ (ไม่อุทธรณ์ต่อ)?',
-  nim_nopay:'ยืนยันว่า NIM ไม่จ่ายเงินลูกค้า?'
+  nim_nopay:'ยืนยันว่า NIM ไม่จ่ายเงินลูกค้า?',
+  cust_cancel:'ลูกค้ายกเลิกเคลม → ปิดเคส? (อย่าลืมแจ้ง KEX ให้ยกเลิกเคลมด้วย)'
 };
 function submitForm(action){
   if(S.busy) return;
@@ -1374,9 +1386,9 @@ function saveImage(elId, fname, after, bg){
 }
 
 /* ============================================================ reconcile */
-var KEX_SUB=['K2','K3','KD','KX'];
+var KEX_SUB=['K2','K3','KD','KX','KC'];
 function kexSubmitted(c){ return KEX_SUB.indexOf(code(c.kex_track))>=0; }
-var CUST_TR=['N2','ND','NX'];
+var CUST_TR=['N2','ND','NX','NC'];
 function burdenDetail(c){ var k=code(c.kex_track), r=String(c.reject_reason||'').trim();
   if(k==='KD'){ var t='KEX จ่าย '+int(num(c.kex_paid_amount)||0)+' จากที่โอนลูกค้า '+int(num(c.cust_paid_amount)||0)+' บาท'; return r?t+' · '+r:t; }
   return r || (k==='KN'||k==='KX' ? 'ยังไม่ได้ระบุเหตุผล' : ''); }
@@ -1396,7 +1408,7 @@ function summaryText(month){
   var ms=Object.keys(byM).sort();
   L.push('สรุปการเคลมสินค้าเสียหาย/สูญหายกับ KEX ('+(all?'ทุกเดือน':'รอบ '+thM(month))+' · ข้อมูล ณ '+thD(S.boot.today)+')','');
   L.push('📦 เคสที่ KEX แจ้ง'+(all?'ทั้งหมด ':' ')+S0.length+' เคส'+(all&&ms.length>1?' ('+ms.map(function(m){return thM(m).split(' ')[0]+' '+byM[m];}).join(' / ')+')':''));
-  var cl=st('X4','X5'), x6=st('X6'), a1=st('A1'), c1=st('C1'), el=st('C2','X1','X2','X3','X7');
+  var cl=st('X4','X5'), x6=st('X6'), a1=st('A1'), c1=st('C1'), el=st('C2','X1','X2','X3','X7','X8');
   var kn=kt(el,'KN'), kx=el.filter(function(c){ var k=code(c.kex_track); return k && k!=='KN'; });
   if(cl.length) L.push('• ปิดแล้ว ลูกค้าไม่เคลม '+cl.length+' เคส');
   if(x6.length) L.push('• ไม่เข้าเงื่อนไข '+x6.length+' เคส');
@@ -1411,11 +1423,13 @@ function summaryText(month){
   if(k2.length){ var ds=uniq(k2.map(function(c){ return c.claim_submit_date; })); L.push('• รอผล KEX '+k2.length+' เคส: '+b(sm(k2,dueAmount))+(ds.length===1?' (ยื่นเคลม '+thD(ds[0])+')':ds.length?' (ยื่น '+thD(ds[0])+' – '+thD(ds[ds.length-1])+')':'')); }
   if(k1.length) L.push('• รอแจ้งเคลม KEX '+k1.length+' เคส: '+b(sm(k1,dueAmount)));
   L.push('• KEX ปฏิเสธ '+kr.length+' เคส'+(kr.length?': '+b(sm(kr,dueAmount)):''));
+  var kc=kt(kx,'KC'); if(kc.length) L.push('• ลูกค้ายกเลิกเคลม '+kc.length+' เคส: '+b(sm(kc,dueAmount)));
   var dec=kd.length+k3.length+kr.length, aPay=avgDays(kd,'claim_submit_date','kex_paid_date');
   if(dec) L.push('• อัตราอนุมัติ '+Math.round((kd.length+k3.length)/dec*100)+'% ('+(kd.length+k3.length)+' จาก '+dec+' เคสที่ได้ผล)'+(aPay!=null?' · เฉลี่ย '+Math.round(aPay)+' วันจากยื่นเคลมถึงได้เงิน':''));
   var nd=nt('ND'), n2=nt('N2'), nx=nt('NX');
   L.push('','💸 โอนเงินลูกค้า','• โอนแล้ว '+nd.length+' เคส'+(nd.length?': '+b(sm(nd,'cust_paid_amount')):''),'• รอโอน '+n2.length+' เคส: '+b(sm(n2,dueAmount)));
   if(nx.length) L.push('• ไม่จ่ายลูกค้า '+nx.length+' เคส');
+  var ncl=nt('NC'); if(ncl.length) L.push('• ลูกค้ายกเลิก ไม่ต้องโอน '+ncl.length+' เคส');
   if(kn.length){
     L.push('','⚠️ NIM รับภาระเอง (ไม่เคลม KEX) '+kn.length+' เคส: '+b(sm(kn,dueAmount)));
     var g={}; kn.forEach(function(c){ var r=String(c.reject_reason||'ไม่ระบุเหตุผล').trim(); g[r]=(g[r]||0)+(dueAmount(c)||0); });
@@ -1498,11 +1512,11 @@ function viewReconcile(){
   var sr=function(cls,l,arr,f,keep){ if(!arr.length && !keep) return ''; return '<div class="rc-sr '+cls+'"><span>'+(cls==='warn'?WARN_ICON:'')+l+'</span><span class="c">'+arr.length+' เคส</span><span class="a">'+int(sum(arr,f))+'</span></div>'; };
   var kexCard='<section class="card pad rc-side"><h2>ฝั่ง KEX · เงินเข้า</h2><div class="desc" style="margin-bottom:8px">เฉพาะเคสที่ยื่นเคลม KEX แล้ว · ไม่รวมเคสที่ NIM ไม่เคลม KEX</div>'+
     bar('ยอดเรียกร้อง KEX',kx.length,tC,tC,'#14335E')+bar('KEX อนุมัติ',cnt(kx,'approved_amount'),tA,tC,'#2C64AC')+bar('รับจริงจาก KEX',cnt(kx,'kex_paid_amount'),tP,tC,'#93B4DE')+
-    '<div class="rc-sub">'+sr('warn','ค้างรับจาก KEX (อนุมัติแล้ว ยังไม่ได้เงิน)',recv,recvAmt,1)+sr('','รอผล KEX',k2,'claim_amount')+sr('','KEX ปฏิเสธ',kxr,'claim_amount')+
+    '<div class="rc-sub">'+sr('warn','ค้างรับจาก KEX (อนุมัติแล้ว ยังไม่ได้เงิน)',recv,recvAmt,1)+sr('','รอผล KEX',k2,'claim_amount')+sr('','KEX ปฏิเสธ',kxr,'claim_amount')+sr('mute','ลูกค้ายกเลิกเคลม (ไม่ต้องรับเงิน)',byK(rows,'KC'),'claim_amount')+
     sr('warn','KEX โอนเกิน รอจัดการ',overOpen,overpay)+sr('mute','ยังไม่ได้ยื่น KEX (ไม่นับในยอดเรียกร้อง)',k1,dueAmount)+'</div></section>';
   var cuCard='<section class="card pad rc-side cu"><h2>ฝั่งลูกค้า · เงินออก</h2><div class="desc" style="margin-bottom:8px">ทุกเคสที่ลูกค้าเรียกร้อง · รวมเคสที่ NIM ไม่เคลม KEX</div>'+
     bar('ยอดลูกค้าเรียกร้อง',cu.length,tD,tD,'#1F4A85')+bar('โอนลูกค้าแล้ว',byN(cu,'ND').length,tU,tD,'#93B4DE')+
-    '<div class="rc-sub">'+sr('warn','ค้างโอนลูกค้า',pay,payAmt,1)+sr('','ไม่จ่ายลูกค้า',byN(rows,'NX'),dueAmount)+'</div>'+
+    '<div class="rc-sub">'+sr('warn','ค้างโอนลูกค้า',pay,payAmt,1)+sr('','ไม่จ่ายลูกค้า',byN(rows,'NX'),dueAmount)+sr('mute','ลูกค้ายกเลิก ไม่ต้องโอน',byN(rows,'NC'),dueAmount)+'</div>'+
     '<div class="rc-note">ยอดโอนลูกค้า = ยอดเรียกร้องของลูกค้า · โอนได้เลยไม่ต้องรอ KEX</div></section>';
   var whys=['NIM ไม่เคลม KEX (รับภาระเอง)','KEX ปฏิเสธ','KEX จ่ายน้อยกว่าที่โอนลูกค้า'], tB=sum(bur,burdenOf);
   var burRows=whys.map(function(w){ var a=bur.filter(function(c){return burdenWhy(c)===w;}), v=sum(a,burdenOf), p=tB?Math.round(v/tB*100):0;

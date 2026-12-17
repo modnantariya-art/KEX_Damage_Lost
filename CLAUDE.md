@@ -36,12 +36,13 @@
 
 ## สถานะ (รหัสอยู่หน้าข้อความ เช่น `C2 กำลังเคลม (ฝั่ง KEX / NIM)`)
 
-- สถานะเคส `status`: **A1** รอลูกค้ายื่นเคลม · **C1** รอพิจารณาเงื่อนไข · **C2** กำลังเคลม · ปิด **X1** เคลมสำเร็จ / **X2** KEX ปฏิเสธ NIM จ่ายเอง / **X3** KEX ปฏิเสธ ไม่จ่าย / **X4** ไม่เคลม / **X5** ลูกค้าไม่ยื่นเคลม / **X6** ไม่เข้าเงื่อนไข / **X7** NIM จ่ายเอง (ไม่เคลม KEX)
-- ฝั่ง KEX `kex_track`: **K1** รอแจ้งเคลมเข้า KEX · **K2** รอผล KEX (K2A = ยื่นอุทธรณ์ ใช้แสดงผล) · **K3** รอรับเงิน · **KD** ได้เงินแล้ว · **KX** KEX ปฏิเสธ · **KN** ไม่เคลม KEX (NIM รับภาระ)
-- ฝั่งลูกค้า `nim_track`: **N2** รอโอนลูกค้า · **ND** โอนแล้ว · **NX** NIM ไม่จ่าย
+- สถานะเคส `status`: **A1** รอลูกค้ายื่นเคลม · **C1** รอพิจารณาเงื่อนไข · **C2** กำลังเคลม · ปิด **X1** เคลมสำเร็จ / **X2** KEX ปฏิเสธ NIM จ่ายเอง / **X3** KEX ปฏิเสธ ไม่จ่าย / **X4** ไม่เคลม / **X5** ลูกค้าไม่ยื่นเคลม / **X6** ไม่เข้าเงื่อนไข / **X7** NIM จ่ายเอง (ไม่เคลม KEX) / **X8** ลูกค้ายกเลิกเคลม
+- ฝั่ง KEX `kex_track`: **K1** รอแจ้งเคลมเข้า KEX · **K2** รอผล KEX (K2A = ยื่นอุทธรณ์ ใช้แสดงผล) · **K3** รอรับเงิน · **KD** ได้เงินแล้ว · **KX** KEX ปฏิเสธ · **KN** ไม่เคลม KEX (NIM รับภาระ) · **KC** ยกเลิกเคลมกับ KEX (ลูกค้ายกเลิก)
+- ฝั่งลูกค้า `nim_track`: **N2** รอโอนลูกค้า · **ND** โอนแล้ว · **NX** NIM ไม่จ่าย · **NC** ลูกค้ายกเลิก ไม่ต้องโอน
 - เมื่อเข้า C2 ทั้งสองฝั่งเดินคู่ขนาน (NIM โอนลูกค้าได้เลย ไม่ต้องรอเงิน KEX) เคสปิดเมื่อทั้งสองฝั่งจบ
 - ผลพิจารณา KEX (`kex_decision`) ระหว่างรอผล (K2): ระบบใส่ `รอพิจารณา` (รอบแรก) / `รอพิจารณา (อุทธรณ์)` (รอบเคลม > 1) เอง ผ่าน `syncKexPending_()` ทุกครั้งที่บันทึก และ `fillKexPending_()` ตอน init (เติมเคส K2 ที่ช่องว่าง + log History) · ขั้นอื่นของฝั่ง KEX ไม่ใส่ · ไม่ใช่ผลจริง: `emptyField_()` ถือว่ายังไม่กรอก, หน้าเว็บใช้ `kexPending()` / `kexDecided()` (ไม่นับในอัตราอนุมัติ, ช่องเลือกผลแสดงว่าง) · ตัดออกจากตัวเลือกใน `getBootstrap`
-- ตัวเปลี่ยนสถานะทั้งหมดอยู่ใน `runAction_()` (Code.gs) — action: save, customer_filed, close_noclaim, close_nofile, eligible, not_eligible, reopen, kex_submit, kex_result, kex_appeal, kex_close_reject, kex_noclaim, kex_paid, nim_paid, cancel_nodamage, nim_nopay
+- ตัวเปลี่ยนสถานะทั้งหมดอยู่ใน `runAction_()` (Code.gs) — action: save, customer_filed, close_noclaim, close_nofile, eligible, not_eligible, reopen, kex_submit, kex_result, kex_appeal, kex_close_reject, kex_noclaim, kex_paid, nim_paid, cancel_nodamage, cust_cancel, nim_nopay
+- เพิ่มสถานะใหม่ใน `STATUS_LIST` → `migrate_()` เขียนตารางสถานะในชีต Lists ใหม่ให้เอง (เก็บ SLA เดิม) · ถ้าตารางเดิมมี K1 อยู่แล้วจะไม่ทำขั้นแปลงข้อมูลรุ่นเก่า (เขียนทับคอลัมน์ K / เปลี่ยนสถานะเคส) — ห้ามเอาเงื่อนไขนี้ออก
 - ช่องที่ระบบดูแลเอง (`PROTECTED`) แก้จากเว็บตรง ๆ ไม่ได้: status, kex_track, nim_track, *_at, closed_at, close_result, claim_round, case_id
 
 ## ขั้นตอนงาน (ตกลงแล้ว)
@@ -52,7 +53,8 @@
    - ค่าเก่า `เข้าเงื่อนไขเบื้องต้น` ยังรองรับแบบเดิม
 3. **ปิดอัตโนมัติ**: A1 ครบ `AUTO_CLOSE_DAYS` (5) วันนับจาก `opened_at` → X5 ทุกเช้า ~08:00 (time trigger จากเมนู "ตั้งปิดอัตโนมัติทุกเช้า") · ถ้าลูกค้ายื่นทีหลัง กด "พิจารณาใหม่" หรือนำเข้าจาก ClaimNIM จะเปิดเคส X5 ที่ยังไม่ยื่น KEX กลับมาเอง
 4. **ยกเลิกเคลม** (`cancel_nodamage`): C2 ที่ K1/KN + N2 และพบว่าสินค้าไม่เสียหาย → ล้างทั้งสองฝั่ง ปิด X6
-5. `repairClosed_()` เติม closed_at/close_result ให้เคส X ที่ถูกพิมพ์สถานะในชีตตรง ๆ
+5. **ลูกค้ายกเลิกเคลม** (`cust_cancel`): C2 ที่ K2 (รอผล/KEX ให้ผลแล้ว) หรือ KX + N2 → KC + NC ปิด X8 · บังคับ `cancel_date` + `cancel_reason` · K1/KN ใช้ cancel_nodamage แทน · K3/KD/ND ใช้ไม่ได้ (มีเรื่องเงิน) · นับเป็นเคสที่เคลม KEX (จำนวน + ยอดเรียกร้อง) แต่ไม่นับค้างรับ / ค้างโอน · หน้าเว็บซ่อนปุ่มถ้าตัวเชื่อมยังไม่มีสถานะ X8
+6. `repairClosed_()` เติม closed_at/close_result ให้เคส X ที่ถูกพิมพ์สถานะในชีตตรง ๆ
 
 ## หน้าเว็บ (index.html)
 
@@ -69,7 +71,7 @@
 ## การทดสอบ
 
 - ชุดทดสอบอยู่ใน `tests/` (ดู `tests/README.md`): `gas-mock.js` จำลอง `SpreadsheetApp` / `Utilities` / `LockService` แล้วรัน Code.gs ตัวจริงด้วย Node `vm` · `*.test.js` เรียก `doPost` ตรง ๆ และใช้ Playwright เปิด index.html โดย route `script.google.com` ไปที่ตัวจำลอง · `screenshot-dashboard.js` ถ่ายรูป Dashboard ด้วยข้อมูลสมมติ (`mockdata.js`)
-- แก้ระบบแล้วให้รัน `node tests/connector-pending.test.js` และ `node tests/web-pending.test.js` ทุกครั้ง · ฟีเจอร์ใหม่ให้เพิ่มไฟล์ test ใหม่ตามแบบเดียวกัน
+- แก้ระบบแล้วให้รันทุกไฟล์ทุกครั้ง: `node tests/connector-pending.test.js`, `node tests/connector-cancel.test.js`, `node tests/web-pending.test.js`, `node tests/web-cancel.test.js` · ฟีเจอร์ใหม่ให้เพิ่มไฟล์ test ใหม่ตามแบบเดียวกัน
 - ทดสอบด้วยข้อมูลสมมติเท่านั้น
 - วันที่ที่ export จาก Google Sheet เป็น Excel อาจเลื่อนเป็นวันก่อนหน้า (UTC 17:00) ต้องบวก 7 ชั่วโมง · วันที่ในไฟล์ของทีมมักเป็น พ.ศ. dd/mm/yyyy
 

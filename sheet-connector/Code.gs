@@ -10,7 +10,7 @@
 var TEAM_PASSWORD = 'เปลี่ยนรหัสนี้';
 /* ▲▲▲ ---------------------------------------------------------------------------------- ▲▲▲ */
 
-var VERSION = 'ผลพิจารณา KEX แสดง รอพิจารณา ระหว่างรอผล (16 ธ.ค.)';
+var VERSION = 'ลูกค้ายกเลิกเคลม หลังแจ้ง KEX (17 ธ.ค.)';
 /* รอลูกค้ายื่นเคลม (A1) เกินกี่วันนับจากวันที่บันทึกเคส → ปิดอัตโนมัติเป็น "ลูกค้าไม่ยื่นเคลม" (X5) · ทำงานทุกเช้า 08:00 */
 var AUTO_CLOSE_DAYS = 5;
 var CURRENT_USER = '';
@@ -58,21 +58,25 @@ var STATUS_LIST = [
   ['X5', 'ปิด · ลูกค้าไม่ยื่นเคลม', '', 'ปิดเคส'],
   ['X6', 'ปิด · ไม่เข้าเงื่อนไข', '', 'ปิดเคส'],
   ['X7', 'ปิด · NIM จ่ายเอง (ไม่เคลม KEX)', '', 'ปิดเคส'],
+  ['X8', 'ปิด · ลูกค้ายกเลิกเคลม', '', 'ปิดเคส'],
   ['K1', 'รอแจ้งเคลมเข้าระบบ KEX', 1, 'ฝั่ง KEX'],
   ['K2', 'รอผลพิจารณา KEX', 15, 'ฝั่ง KEX'],
   ['K3', 'รอรับเงินจาก KEX', 15, 'ฝั่ง KEX'],
   ['KD', 'ได้รับเงินจาก KEX แล้ว', '', 'ฝั่ง KEX'],
   ['KX', 'KEX ปฏิเสธ · ปิดฝั่ง KEX', '', 'ฝั่ง KEX'],
   ['KN', 'ไม่เคลม KEX (NIM รับภาระ)', '', 'ฝั่ง KEX'],
+  ['KC', 'ยกเลิกเคลมกับ KEX (ลูกค้ายกเลิก)', '', 'ฝั่ง KEX'],
   ['N2', 'รอโอนเงินลูกค้า', 7, 'ฝั่ง NIM'],
   ['ND', 'โอนเงินลูกค้าแล้ว', '', 'ฝั่ง NIM'],
-  ['NX', 'NIM ไม่จ่าย', '', 'ฝั่ง NIM']
+  ['NX', 'NIM ไม่จ่าย', '', 'ฝั่ง NIM'],
+  ['NC', 'ลูกค้ายกเลิก ไม่ต้องโอน', '', 'ฝั่ง NIM']
 ];
 /* ชื่อที่แสดงในประวัติ (ไม่มีรหัส) */
 var NAME = { A1: 'รอลูกค้ายื่นเคลม', C1: 'รอพิจารณาเงื่อนไข', C2: 'กำลังเคลม', K1: 'รอแจ้งเคลม KEX', K2: 'รอผล KEX', K3: 'รอเงิน KEX',
   N2: 'รอโอนลูกค้า', KD: 'ได้เงิน KEX แล้ว', KX: 'KEX ปฏิเสธ', ND: 'โอนลูกค้าแล้ว', NX: 'ไม่จ่ายลูกค้า',
   X1: 'ปิด · เคลมสำเร็จ', X2: 'ปิด · KEX ปฏิเสธ · NIM จ่ายเอง', X3: 'ปิด · KEX ปฏิเสธ · ไม่จ่าย', X4: 'ปิด · ไม่เคลม', X5: 'ปิด · ลูกค้าไม่ยื่นเคลม',
-  X6: 'ปิด · ไม่เข้าเงื่อนไข', KN: 'ไม่เคลม KEX (NIM รับภาระ)', X7: 'ปิด · NIM จ่ายเอง (ไม่เคลม KEX)' };
+  X6: 'ปิด · ไม่เข้าเงื่อนไข', KN: 'ไม่เคลม KEX (NIM รับภาระ)', X7: 'ปิด · NIM จ่ายเอง (ไม่เคลม KEX)',
+  X8: 'ปิด · ลูกค้ายกเลิกเคลม', KC: 'ยกเลิกเคลมกับ KEX', NC: 'ลูกค้ายกเลิก ไม่ต้องโอน' };
 /* ผลการปิดเคส (คอลัมน์ close_result) */
 function closeResult_(c) { return NAME[c] ? NAME[c].replace('ปิด · ', '') : ''; }
 function nm_(st) { var c = code_(st); return NAME[c] || c || '–'; }
@@ -101,7 +105,9 @@ var EXTRA_COLS = [
   ['report_month', 'รอบเดือนข้อมูล (ปี-เดือน)', '@'],
   ['overpay_action', 'วิธีจัดการยอด KEX โอนเกิน', '@'],
   ['overpay_date', 'วันที่จัดการยอดโอนเกิน', 'dd/mm/yyyy'],
-  ['overpay_note', 'หมายเหตุยอดโอนเกิน', '@']
+  ['overpay_note', 'หมายเหตุยอดโอนเกิน', '@'],
+  ['cancel_date', 'วันที่ลูกค้าแจ้งยกเลิกเคลม', 'dd/mm/yyyy'],
+  ['cancel_reason', 'เหตุผลลูกค้ายกเลิกเคลม', '@']
 ];
 /* วิธีจัดการยอดที่ KEX โอนเกิน */
 var OVERPAY_ACTIONS = ['โอนคืน KEX', 'KEX หักรอบถัดไป', 'NIM เก็บไว้ (KEX ยืนยัน)', 'อื่น ๆ'];
@@ -130,7 +136,7 @@ var PRODUCT_GROUP_COL = 21;
 
 var DATE_KEYS = ['status_changed_at', 'opened_at', 'closed_at', 'kex_notice_date', 'incident_date', 'cc_date',
   'cc_notify_kex_date', 'intent_date', 'goods_done_date', 'claim_submit_date', 'kex_decision_date', 'appeal_date',
-  'kex_paid_date', 'cust_paid_date', 'followup_date', 'cust_claim_date', 'goods_received_date', 'kex_track_at', 'nim_track_at', 'bill_date', 'kex_send_date', 'overpay_date'];
+  'kex_paid_date', 'cust_paid_date', 'followup_date', 'cust_claim_date', 'goods_received_date', 'kex_track_at', 'nim_track_at', 'bill_date', 'kex_send_date', 'overpay_date', 'cancel_date'];
 var NUM_KEYS = ['qty', 'goods_value', 'claim_round', 'claim_amount', 'approved_amount', 'kex_paid_amount',
   'cust_paid_amount'];
 
@@ -437,6 +443,18 @@ function runAction_(action, d, today) {
       d.kex_track = ''; d.kex_track_at = today; d.nim_track = ''; d.nim_track_at = today;
       setCase('X6');
       break;
+    case 'cust_cancel':
+      /* ลูกค้ายกเลิกเคลมหลังแจ้ง KEX แล้ว (รอผล KEX หรือ KEX ปฏิเสธ) และยังไม่ได้โอนลูกค้า → ปิด X8
+         ฝั่ง KEX = KC · ฝั่งลูกค้า = NC · ไม่นับในยอดค้างรับ KEX / ค้างโอนลูกค้า · KEX อนุมัติ/จ่ายแล้ว ใช้ไม่ได้ */
+      if (cs !== 'C2' || (ks !== 'K2' && ks !== 'KX') || ns !== 'N2') return wrong();
+      if (!need(['cancel_date', 'cancel_reason'])) return res;
+      res.log = 'ลูกค้ายกเลิกเคลม · แจ้งวันที่ ' + d.cancel_date + ' · ' + d.cancel_reason + ' · ผล KEX เดิม: ' +
+        (emptyField_('kex_decision', d.kex_decision) ? 'ยังไม่มีผล' : d.kex_decision) + (d.reject_reason ? ' (' + d.reject_reason + ')' : '') +
+        (d.kex_claim_no ? ' · เลขเคลม KEX ' + d.kex_claim_no : '');
+      setKex('KC');
+      setNim('NC');
+      setCase('X8');
+      break;
     case 'nim_nopay':
       if (cs !== 'C2' || ns !== 'N2') return wrong();
       if (ks !== 'KX') { res.message = '"ไม่จ่าย" เลือกได้เมื่อฝั่ง KEX ปิดเพราะปฏิเสธแล้ว'; return res; }
@@ -518,6 +536,9 @@ function migrate_() {
       rows.push([st[0] + ' ' + st[1], st[0], st[1], sla, st[3]]);
     }
     ls.getRange(2, 1, LISTS_STATUS_ROWS, 5).setValues(rows);
+
+    /* ตารางเดิมเป็นรุ่นแยกฝั่ง KEX/NIM อยู่แล้ว (มี K1) = แค่เพิ่ม/แก้รายการสถานะ · ไม่ต้องแปลงข้อมูลเคสหรือตัวเลือกจากรุ่นเก่า */
+    if (oldName.K1 !== undefined) { SpreadsheetApp.flush(); return; }
 
     /* 2) ตัวเลือก: ความประสงค์ผู้รับ / ความประสงค์เคลม */
     var opt = function (col, items) {
@@ -1286,6 +1307,6 @@ function updateStatus_() {
 /** ลำดับของสถานะในแต่ละส่วน (ใช้ดูว่าเคสเลยขั้นไปแล้วหรือยัง) */
 function stepRank_(field, cd) {
   if (field === 'status') return cd.charAt(0) === 'X' ? 3 : ({ A1: 0, C1: 1, C2: 2 }[cd] || 0);
-  if (field === 'kex_track') return ({ K1: 1, K2: 2, K3: 3, KD: 4, KX: 4, KN: 4 }[cd] || 0);
-  return ({ N2: 1, ND: 2, NX: 2 }[cd] || 0);
+  if (field === 'kex_track') return ({ K1: 1, K2: 2, K3: 3, KD: 4, KX: 4, KN: 4, KC: 4 }[cd] || 0);
+  return ({ N2: 1, ND: 2, NX: 2, NC: 2 }[cd] || 0);
 }

@@ -95,11 +95,11 @@ t('เปิดหน้าเว็บ (init): เติมเฉพาะเ�
   assert.strictEqual(hist().length, 2, 'เปิดครั้งที่ 2 ต้องไม่เติมซ้ำ');
 });
 
-t('ตัวเลือกผลพิจารณา KEX ในหน้าเว็บไม่มีคำว่ารอพิจารณา + รุ่นตัวเชื่อมใหม่', () => {
+t('ตัวเลือกผลพิจารณา KEX ในหน้าเว็บไม่มีคำว่ารอพิจารณา', () => {
   const { api } = setup();
   const b = api('getBootstrap');
   assert.deepStrictEqual(b.lists.kex_decision, ['อนุมัติเต็มจำนวน', 'อนุมัติบางส่วน', 'ปฏิเสธ']);
-  assert.ok(/รอพิจารณา/.test(b.version), b.version);
+  assert.ok(b.version, 'ต้องมีชื่อรุ่นตัวเชื่อม');
 });
 
 t('กด "แจ้งเคลม KEX แล้ว" → รอผล KEX + รอพิจารณา', () => {
