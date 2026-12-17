@@ -16,6 +16,7 @@
 | `connector-cancel.test.js` | ทดสอบตัวเชื่อม: ลูกค้ายกเลิกเคลมหลังแจ้ง KEX + การอัปเดตตารางสถานะในชีต Lists (6 ข้อ) |
 | `web-cancel.test.js` | ทดสอบปุ่มลูกค้ายกเลิกเคลมบนหน้าเว็บ Dashboard และกระทบยอดเงิน (8 ข้อ) |
 | `mockdata.js` | สร้างเคสสมมติประมาณ 66 เคส สำหรับดูหน้าตา Dashboard |
+| `web-meeting.test.js` | ทดสอบหน้าเว็บ: รูปสรุปประชุม KEX 3 หน้า (ตัวเลขทุกตาราง/การ์ด, ชื่อไฟล์, ขนาด 16:9 ไม่ล้นกรอบ) (10 ข้อ) |
 | `screenshot-dashboard.js` | ถ่ายรูปหน้า Dashboard ด้วยข้อมูลสมมติ |
 
 ## วิธีรัน (สั่งจากโฟลเดอร์บนสุดของ repo)
@@ -46,6 +47,10 @@ node tests/web-cancel.test.js
 
 ```bash
 node tests/web-reject.test.js
+```
+
+```bash
+node tests/web-meeting.test.js
 ```
 
 ถ่ายรูป Dashboard เดือน พ.ย. 2569 ขนาดกว้าง 1366 px คมชัด 2 เท่า

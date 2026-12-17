@@ -59,7 +59,7 @@
 
 ## หน้าเว็บ (index.html)
 
-- `dashboard` Dashboard KEX — 4 การ์ดหลัก (สีพาสเทล), กราฟรายเดือน 3 โหมด (จำนวน / อัตรา / จำนวนส่ง), funnel, ตารางเคสค้าง, ปุ่มบันทึกรูป A4 แนวตั้ง (`DASHX()`)
+- `dashboard` Dashboard KEX — 4 การ์ดหลัก (สีพาสเทล), กราฟรายเดือน 3 โหมด (จำนวน / อัตรา / จำนวนส่ง), funnel, ตารางเคสค้าง, ปุ่มบันทึกรูป A4 แนวตั้ง (`DASHX()`), ปุ่ม "บันทึกรูปสรุปประชุม KEX" (`saveMeetImages()` → `meetSlides(month)`) ได้รูป 16:9 (1600×900) 3 ไฟล์ตามรอบเดือนที่เลือก: ① ภาพรวม (ประเภทความเสียหาย + ตารางสถานะ: NIM ปิดจบลูกค้า X4/X5/X6 · NIM รับภาระ KN · ยื่นเคลม KEX · รอยื่นเคลม K1 · รอพิจารณาเงื่อนไข A1/C1) ② ผลการยื่นเคลม (การ์ดได้รับเงินจาก KEX, ตาราง 5 แถวรวมลูกค้ายกเลิกเคลม, มูลค่ายื่นเคลม + มูลค่าอนุมัติ, ระยะเวลา) ③ สาเหตุที่ KEX ปฏิเสธ (ตารางขาว/เทาสลับ ไม่มีกราฟ) · ไม่มีโลโก้ · ตกลงหน้าตากับ Mod แล้ว
 - `list` รายการเคส — ตัวกรอง (มีรอบเดือน), ดาวน์โหลด Excel
 - `form` เปิดเคส / หน้าเคส — กล่องขั้นปัจจุบัน `stepPanel()`, กล่องดู/แก้ไขแต่ละฝั่ง
 - `summary` สรุปรายเดือน KEX — Excel 7 ชีต, รูป A4 แนวตั้ง (`a4Summary()`)
@@ -72,7 +72,7 @@
 ## การทดสอบ
 
 - ชุดทดสอบอยู่ใน `tests/` (ดู `tests/README.md`): `gas-mock.js` จำลอง `SpreadsheetApp` / `Utilities` / `LockService` แล้วรัน Code.gs ตัวจริงด้วย Node `vm` · `*.test.js` เรียก `doPost` ตรง ๆ และใช้ Playwright เปิด index.html โดย route `script.google.com` ไปที่ตัวจำลอง · `screenshot-dashboard.js` ถ่ายรูป Dashboard ด้วยข้อมูลสมมติ (`mockdata.js`)
-- แก้ระบบแล้วให้รันทุกไฟล์ทุกครั้ง: `node tests/connector-pending.test.js`, `node tests/connector-cancel.test.js`, `node tests/connector-reject.test.js`, `node tests/web-pending.test.js`, `node tests/web-cancel.test.js`, `node tests/web-reject.test.js` · ฟีเจอร์ใหม่ให้เพิ่มไฟล์ test ใหม่ตามแบบเดียวกัน
+- แก้ระบบแล้วให้รันทุกไฟล์ทุกครั้ง: `node tests/connector-pending.test.js`, `node tests/connector-cancel.test.js`, `node tests/connector-reject.test.js`, `node tests/web-pending.test.js`, `node tests/web-cancel.test.js`, `node tests/web-reject.test.js`, `node tests/web-meeting.test.js` · ฟีเจอร์ใหม่ให้เพิ่มไฟล์ test ใหม่ตามแบบเดียวกัน
 - ทดสอบด้วยข้อมูลสมมติเท่านั้น
 - วันที่ที่ export จาก Google Sheet เป็น Excel อาจเลื่อนเป็นวันก่อนหน้า (UTC 17:00) ต้องบวก 7 ชั่วโมง · วันที่ในไฟล์ของทีมมักเป็น พ.ศ. dd/mm/yyyy
 
